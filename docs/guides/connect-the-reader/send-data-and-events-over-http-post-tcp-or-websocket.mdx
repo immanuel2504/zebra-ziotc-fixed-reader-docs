@@ -2,13 +2,13 @@
 id: send-data-and-events-over-http-post-tcp-or-websocket
 title: "How do I send data and events over HTTP POST, TCP, or WebSocket?"
 sidebar_label: "How do I send data and events over HTTP POST, TCP, or WebSocket?"
-sidebar_position: 5
+sidebar_position: 7
 description: "Send reader data and events to a destination over HTTP POST, TCP, or WebSocket."
 sidebar_custom_props: { emoji: "🛠", card: "Send reader data and events over HTTP POST, TCP, or WebSocket." }
 doc_type: how-to
 page_meta:
   - "Audience: Administrators and integrators"
-  - "Read time: 10 min"
+  - "Read time: 6 min"
 ---
 
 {/* TOC topic 4.5 | Type: Task */}
@@ -101,70 +101,24 @@ Use the proxy's required tunneling and authentication settings. For additional g
 
 <span id="step-3-configure-certificates" />
 
+<span id="option-a-use-installed-certificates" />
+<span id="option-b-use-certificate-file-paths" />
+<span id="configure-trusted-ca-certificates-and-server-verification" />
+
 ### Step 4: Configure Certificates
 
-For an HTTPS URL, open the **Certificates** tab and configure server verification. If the server requires mutual TLS, also configure the reader's client certificate and private key.
+For an **HTTPS** URL, follow [Configure Certificates](./configure-certificates.mdx), then return to Step 5. Configure a client certificate when the destination requires mutual TLS.
 
-For an HTTP URL, continue to Step 5.
-
-![HTTP POST certificate settings](./images/http-post-certificates.png)
-
-<p className="figure-caption"><strong>Figure 4:</strong> Certificate settings for an HTTP POST endpoint.</p>
-
-#### Option A: Use Installed Certificates
-
-If the server requires a client certificate that is installed on the reader:
-
-1. Select **Use Installed Certs**.
-2. In the **Certificate** list, select the required installed certificate.
-
-For installation instructions, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx).
-
-#### Option B: Use Certificate File Paths
-
-If the server requires a client certificate provided as individual files:
-
-1. Clear **Use Installed Certs**.
-2. Enter the absolute client certificate path in **Certificate Path**.
-3. Enter the absolute private key path in **Private Key Path**.
-
-For example, use `/apps/certs/client.pem` and `/apps/certs/client.key` if the files are available at those locations on your reader.
-
-#### Configure Trusted CA Certificates and Server Verification
-
-1. Select **Use CA Certs from Store** when the required CA certificate is in the reader's trusted store.
-2. To use a CA certificate file, clear **Use CA Certs from Store** and enter its absolute path in **CA Certificate Path**.
-3. Check **Cert Algorithm** and **Cert Format** against your certificate configuration.
-4. Select **Verify Server Certificate** and **Verify Host Name**.
-
-Use a destination hostname that matches the server certificate. Keep both verification options selected for secure production connections.
+For an **HTTP** URL, continue to Step 5.
 
 <span id="step-4-configure-batching-and-retention" />
 
+<span id="batching" />
+<span id="retention" />
+
 ### Step 5: Configure Batching and Retention
 
-For **Tag Data 1** or **Tag Data 2**, select the **Batching and Retention** tab. For **Management Events**, configure these settings if the tab is available on your reader.
-
-![HTTP POST batching and retention settings for Tag Data 1](./images/http-post-batching-retention.png)
-
-<p className="figure-caption"><strong>Figure 5:</strong> Batching and retention settings for Tag Data 1.</p>
-
-#### Batching
-
-| Field | Description |
-| --- | --- |
-| **Reporting Interval (in milliseconds)** | Configure how frequently batched events are reported. |
-| **Max Payload Size (in bytes)** | Configure the maximum payload size for a batch. |
-
-#### Retention
-
-| Field | Description |
-| --- | --- |
-| **Throttle (in events per second)** | Configure the event reporting rate. |
-| **No. of Events** | Configure the maximum number of events to retain. |
-| **Event Retention Time (in minutes)** | Configure how long events can be retained. |
-
-Choose values that suit the event volume, delivery latency, and payload limits of the receiving application. For an explanation, see [Batching and Retention](./overview.mdx#batching-and-retention).
+For **Tag Data 1** or **Tag Data 2**, follow [Configure Batching and Retention](./configure-batching-and-retention.mdx), then return to Step 6. For **Management Events**, use the shared procedure when the tab is available.
 
 <span id="step-5-publish-the-configuration" />
 
@@ -192,11 +146,11 @@ Use [Webhook.site](https://webhook.site/) to test tag data delivery.
 
 ![Reader dashboard showing RFID scan controls and reader status](./images/http-post-inventory-dashboard-clear.png)
 
-<p className="figure-caption"><strong>Figure 6:</strong> Start RFID inventory from the reader dashboard.</p>
+<p className="figure-caption"><strong>Figure 4:</strong> Start RFID inventory from the reader dashboard.</p>
 
 ![Edited illustration of an HTTP POST request containing RFID tag data in Webhook.site](./images/http-post-webhook-received-example.png)
 
-<p className="figure-caption"><strong>Figure 7:</strong> Tag data received in Webhook.site. Edited illustration with the unique URL masked.</p>
+<p className="figure-caption"><strong>Figure 5:</strong> Tag data received in Webhook.site. Edited illustration with the unique URL masked.</p>
 
 For **Management Events**, wait for an enabled event, such as a heartbeat, and confirm that it appears in the receiver.
 

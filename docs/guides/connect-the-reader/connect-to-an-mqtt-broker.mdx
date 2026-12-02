@@ -2,13 +2,13 @@
 id: connect-to-an-mqtt-broker
 title: "How do I connect to an MQTT broker?"
 sidebar_label: "How do I connect to an MQTT broker?"
-sidebar_position: 2
+sidebar_position: 4
 description: "Configure and verify an MQTT connection for a reader interface."
 sidebar_custom_props: { emoji: "🛠", card: "Configure and verify an MQTT connection for a reader interface." }
 doc_type: how-to
 page_meta:
   - "Audience: Administrators and integrators"
-  - "Read time: 15 min"
+  - "Read time: 10 min"
 ---
 
 import MqttDiagram from './images/mqtt-communication.png';
@@ -167,123 +167,27 @@ For example, use `readers/reader-01/data/tags2` for Tag Data 2.
 The topic names provided above are illustrative examples, not reader defaults. Use the topic names required by your application and ensure the reader has the necessary publish and subscribe permissions on the MQTT broker.
 :::
 
-## Step 4: Configure Certificates
-
-In this step, you configure the certificates required to establish a secure MQTT connection between the reader and the broker. These settings allow the reader to verify the broker's identity and, when required, authenticate itself using a client certificate.
-
-:::note
-Complete this step if you selected **TLS** or **Secure WebSocket** in Step 2. Otherwise, continue to Step 5.
-:::
-
-Navigate to the **Certificates** sub-tab and determine the certificate requirements of your MQTT broker.
-
-| Broker Authentication Requirement | Configuration Method |
-|---|---|
-| Client certificate authentication is required (Mutual TLS). | Follow Option A or Option B. |
-| Client certificate authentication is not required (One-way TLS). | Configure the applicable trusted CA certificate and server verification settings. |
-
 <span id="configure-client-identity" />
 <span id="option-a-use-installed-certificates" />
-
-### Option A: Using Installed Reader Certificates
-
-Use this option if the required client certificate and private key are already installed on the reader.
-
-The following diagram illustrates how a PFX package is installed on the reader and used in the endpoint configuration.
-
-![Installed certificate configuration workflow](./images/mqtt-certificate-installed-flow.png)
-
-<p className="figure-caption"><strong>Figure 5:</strong> Installed certificate configuration workflow.</p>
-
-For certificate installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx).
-
-1. Check **Use Installed Certs**.
-2. In the **Certificate** dropdown, select the required installed certificate profile.
-3. Check **Use CA Certs from Store** if the required CA certificate is available in the reader's trusted certificate store. If the CA certificate is provided as a separate file, use the **CA Certificate Path** where supported.
-4. Configure **Cert Algorithm** and **Cert Format** according to your certificate configuration.
-5. Check **Verify Server Certificate** and **Verify Host Name** to validate the broker's identity.
-
-![Certificates tab with Use Installed Certs checked](./images/mqtt-installed-certificates-clear.png)
-
-<p className="figure-caption"><strong>Figure 6:</strong> Certificate settings using installed certificates.</p>
-
 <span id="option-b-use-certificate-file-paths" />
-
-### Option B: Specifying Custom File Paths
-
-Use this option if the client certificate and private key are available as individual files on the reader.
-
-The following diagram illustrates how certificate files are transferred to the reader and their file paths are specified in the endpoint configuration.
-
-![Certificate file path configuration workflow](./images/mqtt-certificate-file-flow.png)
-
-<p className="figure-caption"><strong>Figure 7:</strong> File-based certificate configuration workflow.</p>
-
-Ensure that the required certificate files are transferred to the reader before proceeding. SCP can be used where supported.
-
-1. Uncheck **Use Installed Certs** to display the certificate file path fields.
-2. In **Certificate Path**, enter the absolute path to the client certificate (for example, `/apps/certs/client.pem`).
-3. In **Private Key Path**, enter the absolute path to the corresponding private key (for example, `/apps/certs/client.key`).
-4. Configure the trusted CA certificate:
-   - If the required CA certificate is available in the reader's trusted certificate store, check **Use CA Certs from Store**.
-   - If the required CA certificate is available as a separate file, uncheck **Use CA Certs from Store** and enter its absolute path in **CA Certificate Path** (for example, `/apps/certs/ca.pem`).
-5. Configure **Cert Algorithm** and **Cert Format** according to your certificate configuration.
-6. Check **Verify Server Certificate** and **Verify Host Name** to validate the broker's identity.
-
-![Certificates tab showing example certificate, private key, and CA certificate file paths](./images/mqtt-certificate-paths-example.png)
-
-<p className="figure-caption"><strong>Figure 8:</strong> Illustration of certificate settings using file paths.</p>
-
-:::note
-The file paths shown are illustrative examples. Enter the actual paths to files accessible to the reader, not paths on your computer.
-:::
-
 <span id="configure-the-ca-certificate" />
 <span id="configure-trusted-ca-certificates" />
 <span id="configure-server-verification" />
+<span id="option-a-using-installed-reader-certificates" />
+<span id="option-b-specifying-custom-file-paths" />
+<span id="configure-tls-without-client-certificate-authentication" />
 
-### Configure TLS Without Client Certificate Authentication
+## Step 4: Configure Certificates
 
-If your MQTT broker uses TLS without requiring a client certificate, such as username and password authentication over TLS, a client certificate and private key are not required.
+For **TLS** or **Secure WebSocket**, follow [Configure Certificates](./configure-certificates.mdx), then return to Step 5. Configure a client certificate when the broker requires mutual TLS.
 
-Configure the applicable trusted CA certificate and server verification settings to validate the broker's identity.
-
-:::note
-Keep **Verify Server Certificate** and **Verify Host Name** checked for secure production connections.
-:::
+For **TCP** or **Web Socket**, continue to Step 5.
 
 ## Step 5: Configure Batching and Retention
 
-In this step, you configure how the reader groups events for delivery to the MQTT broker, controls the event reporting rate, and retains events for subsequent delivery.
+For **Tag Data 1**, **Tag Data 2**, or **Management Events**, follow [Configure Batching and Retention](./configure-batching-and-retention.mdx), then return to Step 6.
 
-:::note
-This step applies to **Tag Data 1**, **Tag Data 2**, and **Management Events**. If you selected **Management** or **Control**, continue to Step 6.
-:::
-
-1. Select the **Batching and Retention** sub-tab.
-
-   ![Batching and Retention tab with Tag Data 1 selected](./images/mqtt-batching-retention-clear.png)
-
-   <p className="figure-caption"><strong>Figure 9:</strong> Batching and retention settings for Tag Data 1.</p>
-
-2. Configure the **Batching** parameters to group multiple events into a single payload before publishing them to the MQTT broker.
-
-   | Parameter | Description |
-   |---|---|
-   | **Reporting Interval (in milliseconds)** | Specifies the time interval at which batched events are reported to the MQTT broker. |
-   | **Max Payload Size (in bytes)** | Specifies the maximum size of a batched event payload. |
-
-3. Configure the **Retention** parameters to control the event reporting rate and event retention limits.
-
-   | Parameter | Description |
-   |---|---|
-   | **Throttle (in events per second)** | Specifies the maximum rate at which events are reported. |
-   | **No. of Events** | Specifies the maximum number of events that can be retained on the reader. |
-   | **Event Retention Time (in minutes)** | Specifies the maximum duration for which events can be retained on the reader. |
-
-Configure these parameters based on your application's event volume, reporting latency, and the reader's supported limits.
-
-For more information, see [Batching and Retention](./overview.mdx#batching-and-retention).
+For **Management** or **Control**, continue to Step 6.
 
 <span id="step-6-publish-the-configuration" />
 <span id="step-6-preview-and-publish" />
@@ -300,7 +204,7 @@ In this step, you review the endpoint configuration, apply it to the reader, and
 
 ![Endpoint page showing Preview, Publish, and connection status](./images/mqtt-preview-publish-clear.png)
 
-<p className="figure-caption"><strong>Figure 10:</strong> Preview and publish controls and connection status.</p>
+<p className="figure-caption"><strong>Figure 5:</strong> Preview and publish controls and connection status.</p>
 
 :::note
 If multiple interfaces require MQTT connectivity, repeat Steps 1–6 for each interface.
@@ -334,7 +238,7 @@ If the reader interfaces use different MQTT brokers, create a separate MQTTX con
 
 ![MQTTX New Subscription dialog showing an example topic](https://mqttx.app/images/mqttx-topic.png)
 
-<p className="figure-caption"><strong>Figure 11:</strong> MQTTX subscription dialog with an example topic. Source: <a href="https://mqttx.app/docs/get-started">MQTTX documentation</a>.</p>
+<p className="figure-caption"><strong>Figure 6:</strong> MQTTX subscription dialog with an example topic. Source: <a href="https://mqttx.app/docs/get-started">MQTTX documentation</a>.</p>
 
 ### Select the Applicable Verification Procedure
 
@@ -452,7 +356,7 @@ If you configured **Tag Data 1** or **Tag Data 2**, verify that the reader publi
 
 ![Illustration of an MQTTX subscription receiving a sample tag observation](./images/mqttx-received-tag-data-example-v2.png)
 
-<p className="figure-caption"><strong>Figure 12:</strong> Illustration of a tag observation received in MQTTX.</p>
+<p className="figure-caption"><strong>Figure 7:</strong> Illustration of a tag observation received in MQTTX.</p>
 
 In this example, `readers/reader-01/data/tags1` is the configured publish topic, `idHex` identifies the RFID tag, and `antenna` identifies the antenna that read the tag.
 

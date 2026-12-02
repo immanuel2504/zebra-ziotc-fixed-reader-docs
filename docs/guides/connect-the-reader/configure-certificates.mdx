@@ -1,0 +1,91 @@
+---
+id: configure-certificates
+title: "Configure Certificates"
+sidebar_label: "Configure Certificates"
+sidebar_position: 2
+description: "Configure endpoint certificates, trusted CA certificates, and server verification."
+sidebar_custom_props: { emoji: "🛠", card: "Configure certificates and verification for secure endpoint connections." }
+doc_type: how-to
+page_meta:
+  - "Audience: Administrators and integrators"
+  - "Read time: 4 min"
+---
+
+Use the **Certificates** tab to configure certificates for a secure endpoint connection. Follow the endpoint guide to determine which credentials are required.
+
+| Connection | When to configure certificates |
+| --- | --- |
+| **MQTT** | When using **TLS** or **Secure WebSocket**. |
+| **AWS IoT Core / Azure IoT Hub** | As required by the cloud service and device authentication method. |
+| **HTTP POST** | When using an **HTTPS** URL. |
+
+The steps below cover connections where the reader validates a remote server and, if required, presents a client certificate. Certificate roles and available fields can differ for endpoints that accept incoming connections.
+
+## Before You Begin
+
+- Select the interface and endpoint type in **Settings > Endpoint**.
+- Make the required CA certificate available in the reader's trusted store or as a file on the reader.
+- If the server requires mutual TLS, install the client certificate and private key or transfer them to the reader.
+- Verify that the reader's date and time are correct.
+
+For certificate installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx). For file transfer, see [Transfer Certificate Files Using SCP](../security/certificate-management/transfer-certificate-files-using-scp.mdx), which is being prepared.
+
+## Step 1: Open Certificate Settings
+
+1. Confirm that the intended interface is selected.
+2. Open the **Certificates** tab.
+
+## Step 2: Configure the Client Certificate
+
+If the server requires client certificate authentication, use Option A or Option B. Otherwise, continue to Step 3.
+
+### Option A: Use Installed Certificates
+
+1. Select **Use Installed Certs**.
+2. In the **Certificate** list, select the required installed certificate.
+
+![A PFX package is installed and the installed certificate is selected for the endpoint](./images/mqtt-certificate-installed-flow.png)
+
+<p className="figure-caption"><strong>Figure 1:</strong> Installed certificate workflow.</p>
+
+![MQTT Certificates tab with an installed certificate selected](./images/mqtt-installed-certificates-clear.png)
+
+<p className="figure-caption"><strong>Figure 2:</strong> Installed certificate settings, shown for an MQTT endpoint.</p>
+
+### Option B: Use Certificate File Paths
+
+1. Clear **Use Installed Certs**.
+2. In **Certificate Path**, enter the absolute path to the client certificate, such as `/apps/certs/client.pem`.
+3. In **Private Key Path**, enter the absolute path to its private key, such as `/apps/certs/client.key`.
+
+![Individual certificate files are transferred to the reader and their paths are entered for the endpoint](./images/mqtt-certificate-file-flow.png)
+
+<p className="figure-caption"><strong>Figure 3:</strong> Certificate file workflow.</p>
+
+![Illustration of MQTT certificate settings using example file paths](./images/mqtt-certificate-paths-example.png)
+
+<p className="figure-caption"><strong>Figure 4:</strong> Illustration of certificate file settings for an MQTT endpoint.</p>
+
+Enter paths to files on the reader. The paths shown are examples.
+
+## Step 3: Configure the Trusted CA Certificate
+
+Choose the trust source used to validate the remote server.
+
+| Trust source | Configuration |
+| --- | --- |
+| **Reader certificate store** | Select **Use CA Certs from Store** when the required CA certificate is installed in the trusted store. |
+| **CA certificate file** | Clear **Use CA Certs from Store** and enter the absolute path in **CA Certificate Path**, such as `/apps/certs/ca.pem`. |
+
+Check **Cert Algorithm** and **Cert Format** against the certificate configuration.
+
+## Step 4: Enable Server Verification
+
+1. Select **Verify Server Certificate** to validate the server certificate against the configured trust source.
+2. Select **Verify Host Name** to check that the destination address matches the server certificate.
+
+Keep both options selected for secure production connections.
+
+## Continue Endpoint Configuration
+
+Return to the endpoint guide, complete the remaining settings, then select **Preview** and **Publish** for that interface. Configure each additional interface separately.

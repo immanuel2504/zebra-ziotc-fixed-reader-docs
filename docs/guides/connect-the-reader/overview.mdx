@@ -8,64 +8,31 @@ sidebar_custom_props: { emoji: "🧩", card: "Understand reader endpoints and ev
 doc_type: explanation
 page_meta:
   - "Audience: Administrators and integrators"
-  - "Read time: 4 min"
+  - "Read time: 2 min"
 ---
 
-Zebra IoT Connector uses endpoints to connect reader interfaces to applications and services. Configure each interface separately with the connection settings and destination it requires.
+Zebra IoT Connector uses endpoints to connect reader interfaces to brokers, cloud services, and applications. Configure each interface separately with the connection settings and destination it requires.
 
-When configuring an applicable interface, you can also set **batching** and **retention** to control how the reader groups and holds events. The available settings depend on the selected interface and endpoint type.
+Follow the guide for your endpoint type to configure the connection and verify message delivery. Use the shared procedures below for certificate and event delivery settings.
+
+## Secure Connections
+
+For a secure connection, configure the certificates and verification settings required by the destination. When mutual TLS is required, also configure the reader's client certificate and private key.
+
+Follow [Configure Certificates](./configure-certificates.mdx), then return to the endpoint guide.
 
 ## Batching and Retention
 
-- **Batching** groups observations into messages. It helps control how frequently the reader sends data and the size of each message.
-- **Retention** controls how events are held when delivery is delayed, such as during a connection interruption.
+- **Batching** groups observations or events into messages and controls their reporting interval and payload size.
+- **Retention** controls the event reporting rate and limits for holding events awaiting delivery.
 
-Configure these settings separately for each applicable interface. Before choosing values, consider the message size and reporting frequency your receiving application can handle, along with the expected event volume and length of a connection interruption.
+<span id="configure-batching" />
+<span id="configure-retention" />
+<span id="publish-and-verify" />
+<span id="api-option-configure-batching-and-retention" />
 
-### Configure Batching
+Available settings depend on the selected interface and endpoint. Follow [Configure Batching and Retention](./configure-batching-and-retention.mdx), then return to the endpoint guide.
 
-1. In the reader web console, go to **Settings > Endpoint**.
-2. Select the interface you want to configure.
-3. Select the **Batching and Retention** tab.
-4. Under **Batching**, configure the following fields:
+## Publish and Verify the Endpoint
 
-| Field | Description |
-| --- | --- |
-| **Reporting Interval (in milliseconds)** | The time the reader waits before reporting a batch. |
-| **Max Payload Size (in bytes)** | The maximum size of a report payload. |
-
-The reader sends a report when either the reporting interval or the payload size limit is reached.
-
-**Example:** If the reporting interval is `1000` milliseconds, the reader can report a batch after one second. If the batch reaches the configured payload size first, the reader sends it earlier.
-
-A shorter reporting interval can make data available to the application sooner. A longer interval can group more observations into fewer messages.
-
-### Configure Retention
-
-Under **Retention**, configure the following fields:
-
-| Field | Description |
-| --- | --- |
-| **Throttle (in events per second)** | The configured event rate, measured in events per second. |
-| **No. of Events** | The number of events to retain. |
-| **Event Retention Time (in minutes)** | How long to retain events, in minutes. |
-
-Choose values that suit the event volume and expected length of a connection interruption. Retention is subject to the configured event count and time limits.
-
-**Example:** If the connection to the destination is temporarily unavailable, retention settings control how the reader holds events awaiting delivery. Consider both the number of events generated and the duration of the interruption when selecting values.
-
-### Publish and Verify
-
-1. Select **Preview** and review the settings for the selected interface.
-2. Select **Publish** to apply the configuration.
-3. Generate events and confirm that the receiving application gets the expected messages.
-4. Check the message frequency and size against the needs of the receiving application.
-5. Repeat the configuration for each additional interface that requires batching and retention.
-
-### API Option: Configure Batching and Retention
-
-With a configured and connected **Management** interface:
-
-1. Prepare the endpoint configuration, including the applicable batching and retention settings, using the [`set_importCloudConfig`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/mqtt/docs/#op-set_importCloudConfig) reference.
-2. Send `set_importCloudConfig` through the Management interface and review the response for errors.
-3. Use [`get_config`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/mqtt/docs/#op-get_config) to inspect the reader configuration, and verify that the receiving application gets the expected events.
+After completing the settings for one interface, select **Preview**, review the configuration, and select **Publish**. Use the verification procedure in the endpoint guide to confirm that commands, responses, observations, or events reach the intended application.

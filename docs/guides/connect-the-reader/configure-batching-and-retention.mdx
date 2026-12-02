@@ -1,16 +1,66 @@
 ---
 id: configure-batching-and-retention
-title: "How do I configure batching and retention?"
-sidebar_label: "How do I configure batching and retention?"
-sidebar_position: 6
-description: "TODO: one-sentence summary of this topic."
-sidebar_custom_props: { emoji: "🛠", card: "TODO: one-sentence summary of this topic." }
+title: "Configure Batching and Retention"
+sidebar_label: "Configure Batching and Retention"
+sidebar_position: 3
+description: "Configure event batching, reporting rate, and retention limits for an endpoint."
+sidebar_custom_props: { emoji: "🛠", card: "Configure event batching, reporting rate, and retention limits." }
 doc_type: how-to
 page_meta:
-  - "Audience: TODO"
-  - "Read time: TODO min"
+  - "Audience: Administrators and integrators"
+  - "Read time: 3 min"
 ---
 
-{/* TOC topic 4.6 | Type: Task */}
+Use these settings to group observations or events into messages and control how long the reader retains events awaiting delivery.
 
-{/* TODO: write the content for this topic. */}
+Configure **Tag Data 1** and **Tag Data 2** separately. For **Management Events**, configure these settings when the **Batching and Retention** tab is available for the selected endpoint.
+
+## Step 1: Open Batching and Retention
+
+1. Go to **Settings > Endpoint**.
+2. Select the interface and endpoint you are configuring.
+3. Open the **Batching and Retention** tab.
+
+![Batching and Retention tab with Tag Data 1 selected](./images/mqtt-batching-retention-clear.png)
+
+<p className="figure-caption"><strong>Figure 1:</strong> Batching and retention settings, shown for an MQTT Tag Data interface.</p>
+
+## Step 2: Configure Batching
+
+Batching groups events into a payload before delivery.
+
+| Field | Description |
+| --- | --- |
+| **Reporting Interval (in milliseconds)** | Configure the reporting interval for batched events. |
+| **Max Payload Size (in bytes)** | Configure the maximum payload size for a batch. |
+
+Choose an interval that meets the application's latency requirements and a payload size the receiving system can accept.
+
+## Step 3: Configure Retention
+
+Retention controls the event reporting rate and limits for holding events on the reader.
+
+| Field | Description |
+| --- | --- |
+| **Throttle (in events per second)** | Configure the event reporting rate. |
+| **No. of Events** | Configure the maximum number of events to retain. |
+| **Event Retention Time (in minutes)** | Configure how long events can be retained. |
+
+Choose values based on the expected event volume, connection interruptions, and the reader's supported limits. Retention is subject to the configured event count and time limits.
+
+## Continue Endpoint Configuration
+
+Return to the endpoint guide and complete the remaining settings. Select **Preview** and **Publish** for the selected interface, then generate events and verify their delivery, frequency, and payload size at the receiver.
+
+Repeat the configuration for each additional interface.
+
+## Configure Using the API
+
+Include the applicable batching and retention settings under `additionalOptions` in the endpoint configuration.
+
+| API | Configuration Method |
+| --- | --- |
+| **Local REST API** | Send the endpoint configuration using [`PUT /cloud/cloudConfig`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/rest/docs/swagger.html#/System/setImportcloudconfig). |
+| **MQTT** | Publish [`set_importCloudConfig`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/mqtt/docs/#op-set_importCloudConfig) to the Management command topic. The Management interface must already be connected to an MQTT broker. |
+
+Verify delivery using the procedure in the endpoint guide.
