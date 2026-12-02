@@ -15,20 +15,20 @@ page_meta:
 
 ## HTTP POST
 
-Configure an HTTP POST endpoint to send RFID tag observations or management events to an application server. The reader sends requests to the configured URL, and the server returns an HTTP response.
+Configure an HTTP POST endpoint to send RFID tag observations or management events to an application server. The reader acts as an HTTP client and sends JSON data to the configured destination URL. The server receives the data and returns an HTTP response.
 
-**Example.** At a warehouse dispatch gate, the reader sends tag observations to an inventory application's HTTPS endpoint. The application identifies the items and updates shipment records.
+**Example.** At a warehouse dispatch gate, the reader sends tag observations to a warehouse management system (WMS) using an HTTPS endpoint. The application identifies the items and updates shipment records.
 
 :::note
-Configure, preview, and publish each interface separately, even when the interfaces use the same server. Complete Steps 1–6 for each interface, then verify delivery in Step 7.
+Configure and publish each interface separately, even when the interfaces use the same server. Complete Steps 1–6 for each interface, then verify delivery in Step 7.
 :::
 
 ### Before You Begin
 
 - Sign in to the [reader web console](../getting-started/discover-access-and-sign-in-to-the-reader.mdx).
 - Obtain the destination URL, including the application path.
-- Confirm that the receiving application accepts the reader's JSON messages and that the reader can reach it.
-- Obtain server authentication credentials, certificates, and proxy details, where required.
+- Confirm that the reader can reach the destination server and that the receiving application accepts the reader's JSON messages.
+- Obtain authentication credentials, certificates, and proxy details, where required.
 - Have access to the receiving application's request logs or message viewer.
 
 To test tag delivery, prepare an antenna and a compatible RFID tag. Configure an RFID operating mode and use a supported [Control interface](../introduction/ziotc-interfaces.mdx#control-interface) or the local REST API to start and stop inventory.
@@ -39,7 +39,7 @@ To test tag delivery, prepare an antenna and a compatible RFID tag. Configure an
 2. Select the interface to configure.
 
    | Interface | Purpose |
-   | --- | --- |
+   |---|---|
    | **Tag Data 1 / Tag Data 2** | Deliver RFID tag observations to an application. |
    | **Management Events** | Deliver enabled reader events, such as heartbeats and warnings. |
 
@@ -50,84 +50,105 @@ For interface responsibilities, see [Interfaces and Endpoints](../introduction/z
 
 ### Step 2: Configure the HTTP Connection
 
-Select the **Connections** tab and enter the settings for the selected interface.
+Select the **Connections** tab and configure the following settings.
+
+| Field | Description | Example |
+|---|---|---|
+| **URL** | Enter the destination URL, including the application path and port, if required. | `https://wms.example.com/api/rfid/events` |
+| **Authentication Type** | Select the authentication method required by the destination server. | NONE, BASIC, or TLS |
+| **HTTP Post Proxy** | Select when the reader must reach the destination server through a proxy. Complete Step 3. | As required by your network |
+
+Replace the example URL with your application's receiving endpoint.
+
+#### HTTP and HTTPS
+
+| Protocol | Default Port | Description |
+|---|---|---|
+| HTTP | 80 | Sends data over an unencrypted connection. |
+| HTTPS | 443 | Uses TLS to encrypt communication between the reader and the destination server. |
+
+Use HTTPS for production deployments.
+
+#### Authentication Type
+
+| Option | Configuration |
+|---|---|
+| **NONE** | Use when the destination server does not require client authentication. |
+| **BASIC** | Enter the credentials in **UserName** and **Password**. Use an HTTPS URL to protect the credentials. |
+| **TLS** | Use when the destination server requires client certificate authentication. Configure the client certificate and private key in Step 4. |
+
+:::note
+HTTPS can be used with NONE or BASIC authentication without requiring a client certificate.
+:::
 
 ![HTTP POST Connections tab showing a destination URL and BASIC authentication](./images/http-post-basic-clear.png)
 
 <p className="figure-caption"><strong>Figure 1:</strong> HTTP POST connection settings with BASIC authentication.</p>
 
-| Field | Description | Example |
-| --- | --- | --- |
-| **URL** | Enter the destination URL, including the application path and port if required. | `https://wms.example.com/api/rfid/events` |
-| **Authentication Type** | Select the method required by the receiving server. | NONE, BASIC, or TLS |
-| **HTTP Post Proxy** | Select when the reader must reach the destination through a proxy. Complete Step 3. | As required by your network |
-
-The example URL is illustrative. Replace it with your application's receiving endpoint.
-
-#### Authentication Type
-
-| Option | Configuration |
-| --- | --- |
-| **NONE** | Use when the destination does not require application authentication. Configure server verification for an HTTPS URL in Step 4. |
-| **BASIC** | Enter the server credentials in **UserName** and **Password**. Use an HTTPS URL to protect the connection. |
-| **TLS** | Use when client certificate authentication is required. Configure the client certificate and private key in Step 4. |
-
 ### Step 3: Configure Proxy Settings
 
-If the reader connects directly to the server, continue to Step 4.
+Configure an HTTP POST proxy when your network requires the reader to communicate with the destination server through a proxy server.
+
+If the reader connects directly to the server, leave **HTTP Post Proxy** cleared and proceed to Step 4.
 
 1. Select **HTTP Post Proxy**.
-2. Configure the proxy fields using the values supplied by your network administrator.
+2. Configure the following settings using the values supplied by your network administrator.
 
    | Field | Description | Example |
-   | --- | --- | --- |
+   |---|---|---|
    | **Proxy Server** | Enter the proxy hostname or IP address. | `proxy.example.com` |
    | **Proxy Port** | Enter the port on which the proxy accepts connections. | `3128` |
-   | **Proxy Tunnel** | Select when the proxy requires an HTTP CONNECT tunnel to the destination. | As required by the proxy |
-   | **Proxy Username** | Enter the username required by the proxy. | `proxy_user` |
+   | **Proxy Tunnel** | Select when the connection requires an HTTP CONNECT tunnel through the proxy. | As required by the proxy |
+   | **Proxy Username** | Enter the username required by the proxy, if authentication is required. | `proxy_user` |
    | **Proxy Password** | Enter the corresponding proxy password. | Your proxy password |
 
 ![HTTP POST configuration with BASIC server authentication and proxy settings](./images/http-post-proxy-basic-clear.png)
 
-<p className="figure-caption"><strong>Figure 2:</strong> BASIC server authentication and separate proxy credentials.</p>
+<p className="figure-caption"><strong>Figure 2:</strong> HTTP POST connection with proxy settings.</p>
 
-![HTTP POST configuration with TLS authentication and Proxy Tunnel selected](./images/http-post-proxy-tls-clear.png)
+:::note
+Proxy credentials authenticate the reader to the proxy server. Configure the destination server's authentication settings separately under **Authentication Type** in Step 2.
+:::
 
-<p className="figure-caption"><strong>Figure 3:</strong> TLS authentication with a proxy tunnel.</p>
-
-Proxy credentials identify the reader to the proxy. Enter the destination server's credentials under **Authentication Type** in Step 2.
-
-Use the proxy's required tunneling and authentication settings. For additional guidance, see [Zebra's HTTP POST proxy configuration instructions](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/web.html).
+For additional guidance, see [HTTP POST proxy configuration instructions](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/web.html).
 
 <span id="step-3-configure-certificates" />
 
 <span id="option-a-use-installed-certificates" />
+
 <span id="option-b-use-certificate-file-paths" />
+
 <span id="configure-trusted-ca-certificates-and-server-verification" />
 
 ### Step 4: Configure Certificates
 
-For an **HTTPS** URL, follow [Configure Certificates](./configure-certificates.mdx), then return to Step 5. Configure a client certificate when the destination requires mutual TLS.
+For HTTPS communication, configure server certificate verification. If **Authentication Type** is set to **TLS**, also configure the client certificate and private key.
 
-For an **HTTP** URL, continue to Step 5.
+For configuration instructions, see [Configure Certificates](./configure-certificates.mdx).
+
+For HTTP communication, skip this step.
 
 <span id="step-4-configure-batching-and-retention" />
 
 <span id="batching" />
+
 <span id="retention" />
 
 ### Step 5: Configure Batching and Retention
 
-For **Tag Data 1** or **Tag Data 2**, follow [Configure Batching and Retention](./configure-batching-and-retention.mdx), then return to Step 6. For **Management Events**, use the shared procedure when the tab is available.
+Configure batching and retention settings based on your application's data delivery requirements.
+
+If the **Batching and Retention** tab is available, follow [Configure Batching and Retention](./configure-batching-and-retention.mdx).
+
+Otherwise, proceed to Step 6.
 
 <span id="step-5-publish-the-configuration" />
 
 ### Step 6: Preview and Publish
 
-1. Confirm that the intended interface is selected.
-2. Select **Preview** and review the URL, authentication, certificates, proxy settings, and applicable batching and retention values.
-3. Select **Publish** to apply the configuration.
-4. Review the interface status and any reported errors.
+1. Select **Preview** and review the endpoint configuration.
+2. Select **Publish** to apply the configuration.
+3. Review the interface status and any reported errors.
 
 Repeat Steps 1–6 for each additional interface.
 
@@ -135,35 +156,32 @@ Repeat Steps 1–6 for each additional interface.
 
 ### Step 7: Verify HTTP POST Communication
 
-Use [Webhook.site](https://webhook.site/) to test tag data delivery.
+Use [Webhook.site](https://webhook.site/) to test HTTP POST data delivery without client authentication.
 
 1. Open Webhook.site and copy **Your unique URL**.
-2. Enter this address in the reader's **Connections > URL** field. For the default webhook URL, select **NONE** under **Authentication Type** and configure HTTPS verification as described in Step 4.
-3. Select **Preview**, review the settings, and select **Publish**.
-4. Start RFID inventory from the reader dashboard or through the Control interface, then present a tag to the antenna.
-5. In Webhook.site, select an incoming **POST** request and check **Request Content** for the tag data.
-6. Stop inventory after the test.
+2. Enter the copied URL in the **Connections > URL** field.
+3. Set **Authentication Type** to **NONE**.
+4. Select **Publish**.
+5. Start RFID inventory from the reader dashboard.
 
-![Reader dashboard showing RFID scan controls and reader status](./images/http-post-inventory-dashboard-clear.png)
+   ![Reader dashboard showing RFID inventory controls](./images/http-post-inventory-dashboard-clear.png)
 
-<p className="figure-caption"><strong>Figure 4:</strong> Start RFID inventory from the reader dashboard.</p>
+   <p className="figure-caption"><strong>Figure 3:</strong> RFID inventory controls on the reader dashboard.</p>
 
-![Edited illustration of an HTTP POST request containing RFID tag data in Webhook.site](./images/http-post-webhook-received-example.png)
+6. Present an RFID tag to the antenna.
+7. In Webhook.site, select an incoming **POST** request and verify the tag data under **Request Content**.
 
-<p className="figure-caption"><strong>Figure 5:</strong> Tag data received in Webhook.site. Edited illustration with the unique URL masked.</p>
+   ![HTTP POST request containing RFID tag data in Webhook.site](./images/http-post-webhook-received-example.png)
 
-For **Management Events**, wait for an enabled event, such as a heartbeat, and confirm that it appears in the receiver.
+   <p className="figure-caption"><strong>Figure 4:</strong> Tag data received in Webhook.site. Edited illustration with the unique URL masked.</p>
 
-### Troubleshooting HTTP POST
+8. Stop RFID inventory.
 
-| Issue | Check |
-| --- | --- |
-| No request reaches the server | Verify the URL, application path, port, network access, and any proxy configuration. |
-| Server returns an authentication error | Verify the selected authentication type and destination server credentials. |
-| HTTPS connection fails | Check certificate validity, trusted CA configuration, hostname matching, and any required client certificate. Verify the reader's date and time. |
-| Server rejects the request | Check its response and logs for the accepted path, content format, and payload size. |
-| No tag observations arrive | Confirm that inventory is running, the antenna is enabled, and the tag can be read. |
-| No management events arrive | Confirm that the required events are enabled and the Management Events endpoint is configured. |
+For **Management Events**, wait for an enabled event, such as a heartbeat, and verify that it appears in Webhook.site.
+
+:::note
+Use only non-sensitive test data. Restore and publish the intended endpoint configuration after testing.
+:::
 
 <span id="api-option-configure-an-http-post-endpoint" />
 
@@ -172,7 +190,7 @@ For **Management Events**, wait for an enabled event, such as a heartbeat, and c
 Use the local REST API or an MQTT command as an alternative to Steps 1–6.
 
 | API | Configuration Method |
-| --- | --- |
+|---|---|
 | **Local REST API** | Send the endpoint configuration directly to the reader using [`PUT /cloud/cloudConfig`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/rest/docs/swagger.html#/System/setImportcloudconfig). |
 | **MQTT** | Publish [`set_importCloudConfig`](https://zebra-stage.github.io/dcs/rfid/fxr-api-docs/mqtt/docs/#op-set_importCloudConfig) with the endpoint configuration to the Management command topic. |
 
@@ -234,7 +252,7 @@ The values shown are examples. Configure keepalive settings if these fields are 
 
 ![TCP endpoint connection settings showing Port and Protocol](./images/tcp-connection-clear.png)
 
-<p className="figure-caption"><strong>Figure 6:</strong> TCP Server connection settings.</p>
+<p className="figure-caption"><strong>Figure 5:</strong> TCP Server connection settings.</p>
 
 #### Protocol
 
@@ -270,7 +288,7 @@ The reader acts as the TLS server, and the receiving application acts as the TLS
 
 ![TCP Certificates tab showing certificate and private key path fields](./images/tcp-certificates-clear.png)
 
-<p className="figure-caption"><strong>Figure 7:</strong> TCP Server certificate settings.</p>
+<p className="figure-caption"><strong>Figure 6:</strong> TCP Server certificate settings.</p>
 
 For certificate preparation and file selection, see [Configure Certificates](./configure-certificates.mdx). Use the reader’s **server** certificate for this endpoint. For certificate installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx).
 
@@ -317,7 +335,7 @@ Replace the example IP address with the reader's actual IP address. Enter the sa
 
 ![Hercules TCP Client connected to the reader and displaying tag observations](./images/tcp-hercules-received.png)
 
-<p className="figure-caption"><strong>Figure 8:</strong> TCP client connected to the reader and receiving tag observations in Hercules.</p>
+<p className="figure-caption"><strong>Figure 7:</strong> TCP client connected to the reader and receiving tag observations in Hercules.</p>
 
 For a TLS connection, use a TLS-capable TCP client configured with the appropriate trust settings and client credentials, if required.
 
