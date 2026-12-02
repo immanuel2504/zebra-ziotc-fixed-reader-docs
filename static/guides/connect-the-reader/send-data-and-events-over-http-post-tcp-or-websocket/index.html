@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connection guides</title>
+<script>
+(function () {
+  var hash = window.location.hash;
+  var tcp = hash === '#tcp-server' || hash.indexOf('#tcp-') === 0 ||
+    hash === '#step-2-configure-the-tcp-connection' ||
+    hash === '#step-6-verify-tcp-communication' ||
+    hash === '#troubleshooting-tcp-communication' ||
+    hash === '#configure-tcp-server-endpoints-using-the-api' ||
+    hash === '#protocol' ||
+    hash === '#before-you-begin-1' ||
+    hash === '#step-1-select-an-interface-and-endpoint-type-1' ||
+    hash === '#step-5-preview-and-publish';
+  var route = hash === '#websocket' ? 'connect-to-websocket' :
+    tcp ? 'connect-to-tcp-server' : 'connect-to-http-post';
+  if (hash === '#before-you-begin-1' ||
+      hash === '#step-1-select-an-interface-and-endpoint-type-1') {
+    hash = hash.replace(/-1$/, '');
+  }
+  var destination = window.location.pathname.replace(
+    /send-data-and-events-over-http-post-tcp-or-websocket\/?$/,
+    route + '/'
+  );
+  window.location.replace(destination + window.location.search + hash);
+}());
+</script>
+</head>
+<body>
+<p>Choose a connection guide.</p>
+<ul>
+<li><a href="../connect-to-http-post/">HTTP POST</a></li>
+<li><a href="../connect-to-tcp-server/">TCP Server</a></li>
+<li><a href="../connect-to-websocket/">WebSocket</a></li>
+</ul>
+</body>
+</html>
