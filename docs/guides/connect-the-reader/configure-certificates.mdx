@@ -11,15 +11,16 @@ page_meta:
   - "Read time: 4 min"
 ---
 
-Use the **Certificates** tab to configure certificates for a secure endpoint connection. Follow the endpoint guide to determine which credentials are required.
+Configure the certificates required for a secure endpoint connection. Depending on the endpoint, use its **Certificates** tab or the reader's installed server certificate. Follow the endpoint guide to determine which credentials are required.
 
 | Connection | When to configure certificates |
 | --- | --- |
 | **MQTT** | When using **TLS** or **Secure WebSocket**. |
 | **AWS IoT Core / Azure IoT Hub** | As required by the cloud service and device authentication method. |
 | **HTTP POST** | When using an **HTTPS** URL. |
+| **TCP Server / WebSocket** | When using **TLS** or **WSS**. Follow [TCP Server and WebSocket](#tcp-server-and-websocket). |
 
-The steps below cover connections where the reader validates a remote server and, if required, presents a client certificate. Certificate roles and available fields can differ for endpoints that accept incoming connections.
+Steps 1–4 cover connections where the reader validates a remote server and, if required, presents a client certificate. For connections where the reader accepts incoming clients, use [TCP Server and WebSocket](#tcp-server-and-websocket).
 
 ## Before You Begin
 
@@ -85,6 +86,22 @@ Check **Cert Algorithm** and **Cert Format** against the certificate configurati
 2. Select **Verify Host Name** to check that the destination address matches the server certificate.
 
 Keep both options selected for secure production connections.
+
+## TCP Server and WebSocket
+
+For a secure TCP Server or WebSocket endpoint, the reader presents a **server certificate** to the connecting client.
+
+1. Install or transfer the reader's server certificate and corresponding private key.
+2. For **TCP Server**, select the interface in **Settings > Endpoint** and open **Certificates**. Select the installed server certificate using **Use Installed Certs**, or clear this option and enter the server certificate and private key paths. For example, use `/apps/certs/server.pem` and `/apps/certs/server.key` if the files are available at those locations.
+3. For **WebSocket**, use the reader's installed **server** certificate and configure the HTTP server for **HTTPS** when using WSS. For installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx). Zebra describes this certificate role in its [WebSocket configuration guide](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/Web%20Sockets/web.html).
+4. Configure the connecting client to trust the CA that issued the reader's server certificate and verify the reader's identity.
+5. If client certificate authentication is required, configure the client certificate and private key in the client application. Configure the reader's trust and peer verification settings as supported by the endpoint. For WebSocket, use **Verify Server Certificate** on the **Connections** tab to enable verification of incoming client certificates.
+
+![TCP Server certificate settings showing certificate and private key paths](./images/tcp-certificates-clear.png)
+
+<p className="figure-caption"><strong>Figure 5:</strong> Certificate settings for a TCP Server endpoint.</p>
+
+The TCP Server option labeled **Verify Server Certificate** verifies the connecting peer's certificate. Available fields can differ between TCP Server and WebSocket endpoints.
 
 ## Continue Endpoint Configuration
 
