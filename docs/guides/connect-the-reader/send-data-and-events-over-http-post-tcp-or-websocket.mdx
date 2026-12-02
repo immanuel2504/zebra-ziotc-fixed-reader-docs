@@ -52,9 +52,9 @@ For interface responsibilities, see [Interfaces and Endpoints](../introduction/z
 
 Select the **Connections** tab and enter the settings for the selected interface.
 
-![HTTP POST connection settings for Tag Data 1](./images/http-post-connection.png)
+![HTTP POST Connections tab showing a destination URL and BASIC authentication](./images/http-post-basic-clear.png)
 
-<p className="figure-caption"><strong>Figure 1:</strong> HTTP POST connection settings.</p>
+<p className="figure-caption"><strong>Figure 1:</strong> HTTP POST connection settings with BASIC authentication.</p>
 
 | Field | Description | Example |
 | --- | --- | --- |
@@ -72,25 +72,32 @@ The example URL is illustrative. Replace it with your application's receiving en
 | **BASIC** | Enter the server credentials in **UserName** and **Password**. Use an HTTPS URL to protect the connection. |
 | **TLS** | Use when client certificate authentication is required. Configure the client certificate and private key in Step 4. |
 
-![HTTP POST connection settings with BASIC authentication](./images/http-post-basic.png)
-
-<p className="figure-caption"><strong>Figure 2:</strong> Connection settings with BASIC authentication.</p>
-
-![HTTP POST connection settings with TLS authentication](./images/http-post-tls.png)
-
-<p className="figure-caption"><strong>Figure 3:</strong> Connection settings with TLS authentication.</p>
-
 ### Step 3: Configure Proxy Settings
 
 If the reader connects directly to the server, continue to Step 4.
 
 1. Select **HTTP Post Proxy**.
-2. Enter the proxy hostname or IP address and listening port supplied by your network administrator.
-3. Configure tunneling and proxy authentication if required and supported by your reader.
+2. Configure the proxy fields using the values supplied by your network administrator.
+
+   | Field | Description | Example |
+   | --- | --- | --- |
+   | **Proxy Server** | Enter the proxy hostname or IP address. | `proxy.example.com` |
+   | **Proxy Port** | Enter the port on which the proxy accepts connections. | `3128` |
+   | **Proxy Tunnel** | Select when the proxy requires an HTTP CONNECT tunnel to the destination. | As required by the proxy |
+   | **Proxy Username** | Enter the username required by the proxy. | `proxy_user` |
+   | **Proxy Password** | Enter the corresponding proxy password. | Your proxy password |
+
+![HTTP POST configuration with BASIC server authentication and proxy settings](./images/http-post-proxy-basic-clear.png)
+
+<p className="figure-caption"><strong>Figure 2:</strong> BASIC server authentication and separate proxy credentials.</p>
+
+![HTTP POST configuration with TLS authentication and Proxy Tunnel selected](./images/http-post-proxy-tls-clear.png)
+
+<p className="figure-caption"><strong>Figure 3:</strong> TLS authentication with a proxy tunnel.</p>
 
 Proxy credentials identify the reader to the proxy. Enter the destination server's credentials under **Authentication Type** in Step 2.
 
-Available proxy fields depend on the reader and firmware. See [Zebra's HTTP POST proxy configuration guidance](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/web.html).
+Use the proxy's required tunneling and authentication settings. For additional guidance, see [Zebra's HTTP POST proxy configuration instructions](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/web.html).
 
 <span id="step-3-configure-certificates" />
 
@@ -176,33 +183,56 @@ Repeat Steps 1–6 for each additional interface.
 
 Open the receiving application's request logs or message viewer. Follow the verification procedure for the interface you configured.
 
+#### Test With Webhook.site
+
+You can use [Webhook.site](https://webhook.site/) as a test receiver. Send test tag data appropriate for a third-party service. For service details, see the [Webhook.site documentation](https://docs.webhook.site/).
+
+1. Open Webhook.site and copy the address displayed under **Your unique URL**.
+2. In the reader's **Connections** tab, enter that address in **URL**. Use the receiving URL in the form `https://webhook.site/<your-unique-id>`.
+3. For the default test URL, select **NONE** under **Authentication Type**. If you configured authentication on the receiving URL, use the corresponding reader settings.
+4. Configure the HTTPS server verification settings in Step 4 and any required proxy settings.
+5. Select **Preview**, review the selected interface, and select **Publish**.
+6. Keep the Webhook.site page open, then follow the tag or management event verification below.
+
 #### Verify Tag Data Delivery
 
-1. Start RFID inventory through the Control interface or the local REST API.
+1. Start RFID inventory. On readers with dashboard inventory controls, select **RFID** under **Scan Type** and select **START**. You can also use the Control interface or the local REST API.
 2. Present a test tag within the antenna's read range.
 3. Confirm that the application receives an HTTP POST request at the configured URL.
 4. Inspect the request body for the tag observation.
 5. Check the server's HTTP response and confirm that it indicates successful receipt according to the application's API.
 6. Stop inventory after the test.
 
+![Reader dashboard showing RFID scan controls and reader status](./images/http-post-inventory-dashboard-clear.png)
+
+<p className="figure-caption"><strong>Figure 6:</strong> RFID inventory controls on the reader dashboard.</p>
+
+In Webhook.site, select an incoming **POST** request and expand **Request Content**. Select **Format JSON** and **Word-Wrap** to inspect the payload.
+
+![Edited illustration of an HTTP POST request containing RFID tag data in Webhook.site](./images/http-post-webhook-received-example.png)
+
+<p className="figure-caption"><strong>Figure 7:</strong> Edited illustration of received tag data in Webhook.site. The unique receiving URL is masked.</p>
+
 For mode configuration and start-and-stop commands, see the [MQTT Quickstart](../getting-started/quickstart-first-tag-to-mqtt-in-15-minutes.mdx#step-4-start-inventory-and-read-a-tag). Its API section also links to the corresponding REST operations. Zebra's [HTTP POST testing procedure](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/testing.html) describes verifying delivery after starting inventory.
 
-**Illustrative tag observation**
+**Shortened example of a batch containing one observation**
 
 ```json
-{
-  "type": "SIMPLE",
-  "timestamp": "2026-12-02T10:15:30Z",
-  "data": {
-    "antenna": 1,
-    "eventNum": 1,
-    "format": "epc",
-    "idHex": "3005fb63ac1f3681ec880468"
+[
+  {
+    "data": {
+      "antenna": 6,
+      "eventNum": 12855,
+      "format": "epc",
+      "idHex": "e28011b0a5020068bc445672"
+    },
+    "timestamp": "2026-12-01T09:50:13.135+0000",
+    "type": "CUSTOM"
   }
-}
+]
 ```
 
-Here, `data.idHex` identifies the tag and `data.antenna` identifies the antenna that read it. The actual request body depends on the operating mode, metadata, and batching settings.
+Here, `data.idHex` identifies the tag and `data.antenna` identifies the antenna that read it. A batch can contain multiple observations. The screenshot includes additional metadata. The actual request body depends on the operating mode, metadata, and batching settings.
 
 #### Verify Management Event Delivery
 
