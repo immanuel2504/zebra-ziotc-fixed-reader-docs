@@ -1,6 +1,6 @@
 ---
 id: connect-to-websocket
-title: "How do I send data over WebSocket?"
+title: "How do I send data and events over WebSocket?"
 sidebar_label: "WebSocket"
 sidebar_position: 7
 description: "Configure a WebSocket endpoint for reader data delivery."
@@ -13,12 +13,18 @@ page_meta:
 
 <span id="websocket" />
 
-Configure a WebSocket endpoint to send RFID tag observations or management events to a connected WebSocket client. The reader acts as a WebSocket server and sends data through an established connection.
+Configure a WebSocket endpoint to send RFID tag observations or management events to an application.
+
+The reader acts as a WebSocket server and sends data to the client through an established WebSocket connection.
 
 **Example.** At a warehouse receiving station, a monitoring application connects to the reader using WebSocket and displays RFID tag observations on a live dashboard.
 
+![WebSocket communication between the reader and application](./images/websocket-communication.svg)
+
+<p className="figure-caption"><strong>Figure 1:</strong> WebSocket communication between the reader and application.</p>
+
 :::note
-Configure and publish each interface separately. Complete Steps 1–5 for each interface, then follow [Verify WebSocket Communication](#step-6-verify-websocket-communication) to verify data delivery.
+Configure and publish each interface separately. Complete Steps 1–5 for each interface, then follow [Step 6: Verify WebSocket Communication](#step-6-verify-websocket-communication).
 :::
 
 ## Before You Begin
@@ -26,18 +32,18 @@ Configure and publish each interface separately. Complete Steps 1–5 for each i
 - Sign in to the [reader web console](../getting-started/discover-access-and-sign-in-to-the-reader.mdx).
 - Obtain the reader's IP address or hostname.
 - Confirm that the WebSocket client can reach the reader.
-- Obtain the required certificates for secure WebSocket communication, if applicable.
-- Install a WebSocket client application, such as [Postman](https://www.postman.com/downloads/), to test data delivery.
+- Obtain the required certificates for secure communication, if applicable.
+- Install a WebSocket client application, such as [Postman](https://www.postman.com/downloads/), to verify communication.
 
 ## Step 1: Select an Interface and Endpoint Type
 
-1. Go to **Settings > Endpoint**.
+1. In the reader web console, navigate to the **Endpoint** tab.
 2. Select the interface to configure.
 
    | Interface | Purpose |
    |---|---|
-   | **Tag Data 1 / Tag Data 2** | Deliver RFID tag observations to a WebSocket client. |
-   | **Management Events** | Deliver enabled reader events, such as heartbeats and warnings. |
+   | **[Tag Data 1 / Tag Data 2](../introduction/ziotc-interfaces.mdx#data-interface)** | Deliver RFID tag observations to an application. |
+   | **[Management Events](../introduction/ziotc-interfaces.mdx#management-events-interface)** | Deliver enabled reader events, such as alarms and heartbeats. |
 
 3. Set **Endpoint Type** to **WebSocket**.
 4. Enter an **Endpoint Name** and **Endpoint Description**.
@@ -51,41 +57,43 @@ Select the **Connections** tab and configure the following settings.
 
 | Field | Description |
 |---|---|
-| **Secure** | Select to enable encrypted WebSocket communication (WSS). Clear to use unencrypted WebSocket communication (WS). |
-| **Verify Server Certificate** | Select when certificate verification of the connecting WebSocket client is required. |
+| **Secure** | Select to enable secure WebSocket communication (WSS). Clear to use unencrypted WebSocket communication (WS). |
+| **Verify Server Certificate** | Select to enable certificate verification of the connecting WebSocket client. |
 
+
+### Protocol Selection
+
+Configure the reader's HTTP server settings to match the required WebSocket protocol.
+
+| Protocol | Description | Default Port | HTTP Server Setting |
+|---|---|---:|---|
+| **WS** | Unencrypted WebSocket communication. | 80 | HTTP |
+| **WSS** | TLS-encrypted WebSocket communication. | 443 | HTTPS |
+
+For secure WebSocket communication, configure the applicable certificates as described in [Step 3: Configure Certificates](#step-3-configure-certificates).
 
 ### WebSocket Connection URL
 
-The WebSocket client uses the reader's IP address or hostname to establish a connection.
+Use the following URL format to connect to the reader.
 
-| Protocol | Default Port | Example URL |
-|---|---:|---|
-| WS | 80 | `ws://192.168.1.100/ws` |
-| WSS | 443 | `wss://192.168.1.100/ws` |
-
-Replace the example IP address with the reader's actual IP address or hostname.
-
-The reader's HTTP server settings must match the selected WebSocket connection type.
-
-| WebSocket Connection | Reader HTTP Server Setting |
+| Protocol | Example URL |
 |---|---|
-| WS | HTTP |
-| WSS | HTTPS |
+| **WS** | `ws://192.168.1.100/ws` |
+| **WSS** | `wss://192.168.1.100/ws` |
+
+Replace the example IP address with the reader's IP address or hostname. For WSS, use an address that matches the reader's server certificate.
 
 :::note
-You do not need to configure a destination URL or port in the WebSocket endpoint settings. The WebSocket client initiates the connection to the reader.
+The WebSocket client initiates the connection to the reader. You do not need to configure a destination URL or port in the reader's WebSocket endpoint settings.
 :::
-
-For secure WebSocket communication, follow [Step 3](#step-3-configure-certificates).
 
 ## Step 3: Configure Certificates
 
-If **Secure** is selected, configure the reader's server certificate and private key. If client certificate authentication is required, also configure client certificate verification.
+If **Secure** is selected, configure the server certificate and private key on the reader. If client certificate authentication is required, also configure client certificate verification.
 
 For configuration instructions, see [Configure Certificates](./configure-certificates.mdx#tcp-server-and-websocket).
 
-If **Secure** is cleared, skip this step.
+If **Secure** is cleared, proceed to [Step 4: Configure Batching and Retention](#step-4-configure-batching-and-retention).
 
 ## Step 4: Configure Batching and Retention
 
@@ -93,7 +101,7 @@ Configure batching and retention settings based on your application's data deliv
 
 If the **Batching and Retention** tab is available, follow [Configure Batching and Retention](./configure-batching-and-retention.mdx).
 
-Otherwise, proceed to [Step 5](#step-5-preview-and-publish).
+Otherwise, proceed to [Step 5: Preview and Publish](#step-5-preview-and-publish).
 
 ## Step 5: Preview and Publish
 
@@ -104,33 +112,53 @@ Otherwise, proceed to [Step 5](#step-5-preview-and-publish).
 Repeat Steps 1–5 for each additional interface.
 
 :::note
-The WebSocket interface shows a connected status after a WebSocket client establishes a connection to the reader.
+The interface displays **Connected** after a WebSocket client establishes a connection to the reader.
 :::
 
 ## Step 6: Verify WebSocket Communication
 
 Use [Postman](https://www.postman.com/) to test WebSocket data delivery using an unencrypted connection in a controlled test environment.
 
-1. Clear **Secure** and select **Publish**. Ensure that the reader's HTTP server setting is configured for HTTP.
-2. Open Postman and select **New > WebSocket**. See the [Postman WebSocket instructions](https://learning.postman.com/docs/use/send-requests/protocols/websocket/create-a-websocket-request/).
-3. Enter the WebSocket URL as described in [WebSocket Connection URL](#websocket-connection-url).
+### Connect to the Reader
+
+1. Select the interface to test.
+2. Clear **Secure** and select **Publish**.
+3. Confirm that the reader's HTTP server setting is HTTP.
+4. Open Postman and select **New > WebSocket**.
+5. Enter the reader's WebSocket URL as described in [WebSocket Connection URL](#websocket-connection-url).
 
    Example: `ws://192.168.1.100/ws`
 
-4. Select **Connect**.
-5. Start RFID inventory from the reader dashboard.
+6. Select **Connect**.
+
+
+Perform the applicable verification procedure for the configured interface.
+
+| Interface | Verification Procedure |
+|---|---|
+| **Tag Data 1 / Tag Data 2** | [Verify Tag Data Communication](#verify-tag-data-communication) |
+| **Management Events** | [Verify Management Events](#verify-management-events) |
+
+### Verify Tag Data Communication
+
+1. Start RFID inventory from the reader dashboard.
 
    ![Reader dashboard showing RFID inventory controls](./images/http-post-inventory-dashboard-clear.png)
 
-   <p className="figure-caption"><strong>Figure 1:</strong> RFID inventory controls on the reader dashboard.</p>
+   <p className="figure-caption"><strong>Figure 2:</strong> RFID inventory controls on the reader dashboard.</p>
 
-6. Present an RFID tag to the antenna.
-7. Verify the received tag data in Postman.
+2. Present an RFID tag to the antenna.
+3. Verify that tag observations are received in Postman.
 
 
-8. Stop RFID inventory and select **Disconnect** in Postman.
+4. Stop RFID inventory from the reader dashboard.
 
-For **Management Events**, wait for an enabled event, such as a heartbeat, and verify that it appears in Postman.
+### Verify Management Events
+
+1. Ensure that a management event, such as a heartbeat, is enabled on the reader.
+2. Verify that the corresponding event is received in Postman.
+
+After completing the verification, select **Disconnect** in Postman.
 
 :::note
 Use only non-sensitive test data. Restore and publish the intended endpoint configuration after testing. Restore the original HTTP server settings if they were changed.
@@ -149,4 +177,4 @@ Use the local REST API or an MQTT command as an alternative to Steps 1–5.
 To configure endpoints using MQTT, the reader's **Management** interface must already be connected to an MQTT broker. For configuration instructions, see [How do I connect to an MQTT broker?](./connect-to-an-mqtt-broker.mdx).
 :::
 
-Refer to the WebSocket endpoint configuration in the API reference for the request format. After applying the configuration, follow [Step 6: Verify WebSocket Communication](#step-6-verify-websocket-communication) to verify data delivery.
+Refer to the WebSocket endpoint example in the API reference for the request format. After applying the configuration, follow [Step 6: Verify WebSocket Communication](#step-6-verify-websocket-communication) to verify data delivery.

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="570" viewBox="0 0 1400 570" role="img" aria-labelledby="title desc">
+<title id="title">WebSocket Communication</title><desc id="desc">The application initiates a connection to the reader. The reader sends tag observations and reader events to the connected client.</desc>
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#1d67c8"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d96811"/></marker><marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#7142b9"/></marker>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#14243d}.title{font-size:44px;font-weight:700}.heading{font-size:28px;font-weight:700}.role{font-size:23px;fill:#425776}.small{font-size:20px;fill:#425776}.label{font-size:21px;fill:#425776}</style></defs>
+<rect width="1400" height="570" fill="#fff"/><text x="700" y="72" text-anchor="middle" class="title">WebSocket Communication</text>
+<rect x="55" y="150" width="445" height="320" rx="20" fill="#e5f1ff" stroke="#2d6ccc" stroke-width="2.5" />
+<rect x="900" y="150" width="445" height="320" rx="20" fill="#f5f8fc" stroke="#a5b5cb" stroke-width="2.5" stroke-dasharray="12 8"/>
+<text x="277" y="210" class="heading" text-anchor="middle">Application</text><text x="277" y="249" class="role" text-anchor="middle">WebSocket client</text>
+<text x="1122" y="210" class="heading" text-anchor="middle">Zebra fixed RFID reader</text><text x="1122" y="249" class="role" text-anchor="middle">WebSocket server</text>
+<rect x="930" y="285" width="385" height="64" rx="12" fill="#fff0df" stroke="#e67b1c" stroke-width="2"/><text x="1122" y="324" class="small" text-anchor="middle">Tag Data 1 / Tag Data 2</text>
+<rect x="930" y="365" width="385" height="64" rx="12" fill="#f1e8ff" stroke="#8a5ad2" stroke-width="2"/><text x="1122" y="404" class="small" text-anchor="middle">Management Events</text>
+<text x="277" y="335" class="small" text-anchor="middle">Connects to the reader</text>
+<path d="M500 275 H900" stroke="#1d67c8" fill="none" stroke-width="4" marker-end="url(#blue)"/><rect x="520" y="236" width="360" height="29" fill="#fff"/><text x="700" y="258" text-anchor="middle" class="label">Client initiates connection</text>
+<path d="M900 355 H500" stroke="#d96811" fill="none" stroke-width="4" marker-end="url(#orange)"/><rect x="520" y="316" width="360" height="29" fill="#fff"/><text x="700" y="338" text-anchor="middle" class="label">Tag observations</text>
+<path d="M900 435 H500" stroke="#7142b9" fill="none" stroke-width="4" stroke-dasharray="10 7" marker-end="url(#purple)"/><rect x="520" y="396" width="360" height="29" fill="#fff"/><text x="700" y="418" text-anchor="middle" class="label">Reader events</text>
+<text x="700" y="525" class="small" text-anchor="middle">Each interface is configured separately using its supported connection settings.</text>
+</svg>

@@ -1,6 +1,6 @@
 ---
 id: connect-to-tcp-server
-title: "How do I configure a TCP Server endpoint?"
+title: "How do I send data and events over TCP?"
 sidebar_label: "TCP Server"
 sidebar_position: 6
 description: "Configure the reader as a TCP server and verify delivery to a TCP client."
@@ -13,12 +13,18 @@ page_meta:
 
 <span id="tcp-server" />
 
-Configure a TCP Server endpoint to send RFID tag observations or management events to a connected TCP client. The reader acts as a TCP server and listens for incoming connections on the configured port. Once a client connects, the reader sends data through the established connection.
+Configure a TCP Server endpoint to send RFID tag observations or management events to an application.
 
-**Example.** At a warehouse conveyor, an edge application connects to the reader using its IP address and TCP port to receive tag observations for real-time inventory tracking.
+The reader acts as a TCP server and listens for incoming connections on the configured port. Once a client connects, the reader sends data through the established connection.
+
+**Example.** At a warehouse conveyor, an edge application connects to the reader using its IP address and TCP port to receive RFID tag observations for real-time inventory tracking.
+
+![TCP Server communication between the reader and application](./images/tcp-communication.svg)
+
+<p className="figure-caption"><strong>Figure 1:</strong> TCP communication between the reader and application.</p>
 
 :::note
-Configure and publish each interface separately. Complete Steps 1–5 for each interface, then follow [Verify TCP Communication](#step-6-verify-tcp-communication) to verify data delivery.
+Configure and publish each interface separately. Complete Steps 1–5 for each interface, then follow [Step 6: Verify TCP Communication](#step-6-verify-tcp-communication).
 :::
 
 ## Before You Begin
@@ -27,25 +33,25 @@ Configure and publish each interface separately. Complete Steps 1–5 for each i
 - Obtain the reader's IP address or hostname.
 - Identify an available TCP port on the reader.
 - Confirm that the TCP client can reach the reader and access the configured port.
-- Obtain the required certificates and private key for secure TCP communication, if applicable.
-- Install a TCP client application, such as [Hercules](https://www.hw-group.com/software/hercules-setup-utility), to test data delivery.
+- Obtain the required certificates and private key for secure communication, if applicable.
+- Install a TCP client application, such as [Hercules](https://www.hw-group.com/software/hercules-setup-utility), to verify communication.
 
 ## Step 1: Select an Interface and Endpoint Type
 
-1. Go to **Settings > Endpoint**.
+1. In the reader web console, navigate to the **Endpoint** tab.
 2. Select the interface to configure.
 
    | Interface | Purpose |
    |---|---|
-   | **Tag Data 1 / Tag Data 2** | Deliver RFID tag observations to a TCP client. |
-   | **Management Events** | Deliver enabled reader events, such as heartbeats and warnings. |
+   | **[Tag Data 1 / Tag Data 2](../introduction/ziotc-interfaces.mdx#data-interface)** | Deliver RFID tag observations to an application. |
+   | **[Management Events](../introduction/ziotc-interfaces.mdx#management-events-interface)** | Deliver enabled reader events, such as alarms and heartbeats. |
 
 3. Set **Endpoint Type** to **TCP**.
 4. Enter an **Endpoint Name** and **Endpoint Description**.
 
-   ![Tag Data 1 selected with TCP as the endpoint type](./images/tcp-connection-clear.png)
+   ![Selected interface and endpoint settings](./images/tcp-connection-clear.png)
 
-   <p className="figure-caption"><strong>Figure 1:</strong> TCP endpoint configuration for the Tag Data 1 interface.</p>
+   <p className="figure-caption"><strong>Figure 2:</strong> TCP endpoint configuration for the selected interface.</p>
 
 For more information about interface responsibilities, see [Interfaces and Endpoints](../introduction/ziotc-interfaces.mdx).
 
@@ -58,18 +64,20 @@ Select the **Connections** tab and configure the following settings.
 | **Port** | Enter the port on which the reader listens for incoming TCP connections. | `50007` |
 | **Protocol** | Select the protocol required for communication. | TCP or TLS |
 
-### Protocol
-
-| Option | Configuration |
-|---|---|
-| **TCP** | Use for unencrypted communication. |
-| **TLS** | Use for encrypted communication. |
-
-If you select TLS, follow [Step 3: Configure Certificates](#step-3-configure-certificates).
-
 ![TCP endpoint connection settings showing Port and Protocol](./images/tcp-connection-clear.png)
 
-<p className="figure-caption"><strong>Figure 2:</strong> TCP Server connection settings.</p>
+<p className="figure-caption"><strong>Figure 3:</strong> TCP Server connection settings.</p>
+
+<span id="protocol" />
+
+### Protocol Selection
+
+| Protocol | Description |
+|---|---|
+| **TCP** | Unencrypted TCP communication. |
+| **TLS** | TLS-encrypted TCP communication. |
+
+For TLS communication, configure the applicable certificates as described in [Step 3: Configure Certificates](#step-3-configure-certificates).
 
 :::note
 The TCP client initiates the connection using the reader's IP address and configured port. You do not need to configure the client's IP address on the reader.
@@ -105,34 +113,56 @@ Repeat Steps 1–5 for each additional interface.
 
 ## Step 6: Verify TCP Communication
 
-Use [Hercules](https://www.hw-group.com/software/hercules-setup-utility) to test TCP data delivery using an unencrypted connection.
+Use [Hercules](https://www.hw-group.com/software/hercules-setup-utility) to test TCP data delivery using an unencrypted connection in a controlled test environment.
 
-1. Set **Protocol** to **TCP** and select **Publish**.
-2. Open Hercules and select the **TCP Client** tab.
-3. Enter the following connection details.
+### Connect to the Reader
+
+1. Select the interface to test.
+2. Set **Protocol** to **TCP** and select **Publish**.
+3. Open Hercules and select the **TCP Client** tab.
+4. Enter the following connection details.
 
    | Field | Description | Example |
    |---|---|---|
    | **Module IP** | Enter the reader's IP address. | `192.168.1.100` |
    | **Port** | Enter the port specified in [Step 2: Configure the TCP Connection](#step-2-configure-the-tcp-connection). | `50007` |
 
-4. Select **Connect**.
-5. Start RFID inventory from the reader dashboard.
+5. Select **Connect**.
+
+   ![Hercules TCP client connection settings](./images/tcp-hercules-received.png)
+
+   <p className="figure-caption"><strong>Figure 4:</strong> TCP connection established in Hercules.</p>
+
+Perform the applicable verification procedure for the configured interface.
+
+| Interface | Verification Procedure |
+|---|---|
+| **Tag Data 1 / Tag Data 2** | [Verify Tag Data Communication](#verify-tag-data-communication) |
+| **Management Events** | [Verify Management Events](#verify-management-events) |
+
+### Verify Tag Data Communication
+
+1. Start RFID inventory from the reader dashboard.
 
    ![Reader dashboard showing RFID inventory controls](./images/http-post-inventory-dashboard-clear.png)
 
-   <p className="figure-caption"><strong>Figure 3:</strong> RFID inventory controls on the reader dashboard.</p>
+   <p className="figure-caption"><strong>Figure 5:</strong> RFID inventory controls on the reader dashboard.</p>
 
-6. Present an RFID tag to the antenna.
-7. Verify the received tag data under **Received/Sent data** in Hercules.
+2. Present an RFID tag to the antenna.
+3. Verify the received tag observations under **Received/Sent data** in Hercules.
 
-   ![Hercules TCP Client connected to the reader and displaying tag observations](./images/tcp-hercules-received.png)
+   ![Hercules TCP Client receiving RFID tag observations](./images/tcp-hercules-received.png)
 
-   <p className="figure-caption"><strong>Figure 4:</strong> Tag data received in Hercules.</p>
+   <p className="figure-caption"><strong>Figure 6:</strong> Tag data received in Hercules.</p>
 
-8. Stop RFID inventory and select **Disconnect** in Hercules.
+4. Stop RFID inventory from the reader dashboard.
 
-For **Management Events**, wait for an enabled event, such as a heartbeat, and verify that it appears in Hercules.
+### Verify Management Events
+
+1. Ensure that a management event, such as a heartbeat, is enabled on the reader.
+2. Verify that the corresponding event is received in Hercules.
+
+After completing the verification, select **Disconnect** in Hercules.
 
 :::note
 Use only non-sensitive test data. Restore and publish the intended endpoint configuration after testing.
