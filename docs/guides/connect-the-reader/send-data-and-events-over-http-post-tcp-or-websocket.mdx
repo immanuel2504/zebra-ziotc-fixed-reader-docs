@@ -181,67 +181,24 @@ Repeat Steps 1–6 for each additional interface.
 
 ### Step 7: Verify HTTP POST Communication
 
-Open the receiving application's request logs or message viewer. Follow the verification procedure for the interface you configured.
+Use [Webhook.site](https://webhook.site/) to test tag data delivery.
 
-#### Test With Webhook.site
-
-You can use [Webhook.site](https://webhook.site/) as a test receiver. Send test tag data appropriate for a third-party service. For service details, see the [Webhook.site documentation](https://docs.webhook.site/).
-
-1. Open Webhook.site and copy the address displayed under **Your unique URL**.
-2. In the reader's **Connections** tab, enter that address in **URL**. Use the receiving URL in the form `https://webhook.site/<your-unique-id>`.
-3. For the default test URL, select **NONE** under **Authentication Type**. If you configured authentication on the receiving URL, use the corresponding reader settings.
-4. Configure the HTTPS server verification settings in Step 4 and any required proxy settings.
-5. Select **Preview**, review the selected interface, and select **Publish**.
-6. Keep the Webhook.site page open, then follow the tag or management event verification below.
-
-#### Verify Tag Data Delivery
-
-1. Start RFID inventory. On readers with dashboard inventory controls, select **RFID** under **Scan Type** and select **START**. You can also use the Control interface or the local REST API.
-2. Present a test tag within the antenna's read range.
-3. Confirm that the application receives an HTTP POST request at the configured URL.
-4. Inspect the request body for the tag observation.
-5. Check the server's HTTP response and confirm that it indicates successful receipt according to the application's API.
+1. Open Webhook.site and copy **Your unique URL**.
+2. Enter this address in the reader's **Connections > URL** field. For the default webhook URL, select **NONE** under **Authentication Type** and configure HTTPS verification as described in Step 4.
+3. Select **Preview**, review the settings, and select **Publish**.
+4. Start RFID inventory from the reader dashboard or through the Control interface, then present a tag to the antenna.
+5. In Webhook.site, select an incoming **POST** request and check **Request Content** for the tag data.
 6. Stop inventory after the test.
 
 ![Reader dashboard showing RFID scan controls and reader status](./images/http-post-inventory-dashboard-clear.png)
 
-<p className="figure-caption"><strong>Figure 6:</strong> RFID inventory controls on the reader dashboard.</p>
-
-In Webhook.site, select an incoming **POST** request and expand **Request Content**. Select **Format JSON** and **Word-Wrap** to inspect the payload.
+<p className="figure-caption"><strong>Figure 6:</strong> Start RFID inventory from the reader dashboard.</p>
 
 ![Edited illustration of an HTTP POST request containing RFID tag data in Webhook.site](./images/http-post-webhook-received-example.png)
 
-<p className="figure-caption"><strong>Figure 7:</strong> Edited illustration of received tag data in Webhook.site. The unique receiving URL is masked.</p>
+<p className="figure-caption"><strong>Figure 7:</strong> Tag data received in Webhook.site. Edited illustration with the unique URL masked.</p>
 
-For mode configuration and start-and-stop commands, see the [MQTT Quickstart](../getting-started/quickstart-first-tag-to-mqtt-in-15-minutes.mdx#step-4-start-inventory-and-read-a-tag). Its API section also links to the corresponding REST operations. Zebra's [HTTP POST testing procedure](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/HTTP_POST/testing.html) describes verifying delivery after starting inventory.
-
-**Shortened example of a batch containing one observation**
-
-```json
-[
-  {
-    "data": {
-      "antenna": 6,
-      "eventNum": 12855,
-      "format": "epc",
-      "idHex": "e28011b0a5020068bc445672"
-    },
-    "timestamp": "2026-12-01T09:50:13.135+0000",
-    "type": "CUSTOM"
-  }
-]
-```
-
-Here, `data.idHex` identifies the tag and `data.antenna` identifies the antenna that read it. A batch can contain multiple observations. The screenshot includes additional metadata. The actual request body depends on the operating mode, metadata, and batching settings.
-
-#### Verify Management Event Delivery
-
-1. Confirm that the event you want to test, such as a heartbeat, is enabled.
-2. Wait for the configured heartbeat interval or trigger the supported event.
-3. Confirm that the application receives an HTTP POST request containing the event.
-4. Check the server's HTTP response for successful receipt.
-
-Receiving the expected observation or event confirms delivery. The application processes the payload according to its own business rules.
+For **Management Events**, wait for an enabled event, such as a heartbeat, and confirm that it appears in the receiver.
 
 ### Troubleshooting HTTP POST
 
