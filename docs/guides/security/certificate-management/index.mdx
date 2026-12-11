@@ -3,22 +3,18 @@ id: index
 title: "Certificate Management"
 sidebar_label: "Certificate Management"
 sidebar_position: 2
-description: "Understand certificate requirements and prepare certificates for secure reader connections."
-sidebar_custom_props: { emoji: "🔒", card: "Understand, install, and manage certificates for secure reader connections." }
+description: "Certificate management involves obtaining, installing, storing and managing the certificates required for secure communication."
+sidebar_custom_props: { emoji: "🔒", card: "Certificate management involves obtaining, installing, storing and managing the certificates required for secure communication." }
 ---
 
-Certificate-based authentication and encrypted connections help establish trust between the reader and external systems and protect data transmitted over the network.
+Security features help protect communication between the Zebra RFID reader and external systems. Certificate-based authentication and encrypted connections help establish trust and protect data transmitted over a network.
 
-Certificate management includes obtaining, installing, storing, and maintaining the certificates required for secure communication. Depending on the endpoint, install certificates in the reader's certificate store or transfer individual files to its file system.
+Certificate management involves obtaining, installing, storing and managing the certificates required for secure communication. Depending on the endpoint, certificates can be installed in the reader’s certificate store or transferred as individual files.
 
-## Prepare Certificates for a Connection
+## Chapter contents
 
-1. Read [Understanding Certificates](./certificate-overview.mdx) to identify the reader's role and the certificates required by the endpoint.
-2. Use [Install Certificates Using PFX](./install-certificates-using-pfx.mdx) to install a certificate package, or [Transfer Certificate Files Using SCP](./transfer-certificate-files-using-scp.mdx) when the endpoint uses file paths.
-3. Continue to [Configure Certificates](../../connect-the-reader/configure-certificates.mdx) to select installed certificates or enter file paths and configure verification settings.
-
-Complete the remaining settings and verify communication using the applicable [Connect the Reader](../../connect-the-reader/index.mdx) guide.
-
-## In This Section
-
-<HubCards />
+| Topic | Description |
+| --- | --- |
+| [Understanding Certificates](./certificate-overview.mdx) | Certificate types, reader roles, authentication methods, formats, trust and endpoint requirements. |
+| [Install Certificates Using PFX](./install-certificates-using-pfx.mdx) | Install certificates and private keys using a PFX package. |
+| [Transfer Certificate Files Using SCP](./transfer-certificate-files-using-scp.mdx) | Transfer individual certificate and private key files to the reader. |
