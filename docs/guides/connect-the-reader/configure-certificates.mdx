@@ -3,7 +3,7 @@ id: configure-certificates
 title: "Configure Certificates"
 sidebar_label: "Configure Certificates"
 sidebar_position: 9
-description: "Configure endpoint certificates, trusted CA certificates, and server verification."
+description: "Configure endpoint certificates, trusted CA certificates, and certificate verification."
 sidebar_custom_props: { emoji: "🛠", card: "Configure certificates and verification for secure endpoint connections." }
 doc_type: how-to
 page_meta:
@@ -11,39 +11,45 @@ page_meta:
   - "Read time: 4 min"
 ---
 
-Configure the certificates required for a secure endpoint connection. Depending on the endpoint, use its **Certificates** tab or the reader's installed server certificate. Follow the endpoint guide to determine which credentials are required.
+Configure the certificates required to establish a secure endpoint connection.
 
-| Connection | When to configure certificates |
-| --- | --- |
-| **MQTT** | When using **TLS** or **Secure WebSocket**. |
-| **AWS IoT Core / Azure IoT Hub** | As required by the cloud service and device authentication method. |
-| **HTTP POST** | When using an **HTTPS** URL. |
-| **TCP Server / WebSocket** | When using **TLS** or **WSS**. Follow [TCP Server and WebSocket](#tcp-server-and-websocket). |
-
-Steps 1–4 cover connections where the reader validates a remote server and, if required, presents a client certificate. For connections where the reader accepts incoming clients, use [TCP Server and WebSocket](#tcp-server-and-websocket).
+For information about certificate types, authentication methods, and endpoint-specific certificate requirements, see [Understanding Certificates](../security/certificate-management/certificate-overview.mdx).
 
 ## Before You Begin
 
-- Select the interface and endpoint type in **Settings > Endpoint**.
-- Make the required CA certificate available in the reader's trusted store or as a file on the reader.
-- If the server requires mutual TLS, install the client certificate and private key or transfer them to the reader.
+- Select the required interface and endpoint type in **Settings > Endpoint**.
+- Install the required certificates or transfer the certificate files to the reader.
 - Verify that the reader's date and time are correct.
 
-For certificate requirements and reader roles, see [Certificate Overview](../security/certificate-management/certificate-overview.mdx). For certificate installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx). For file transfer, see [Transfer Certificate Files Using SCP](../security/certificate-management/transfer-certificate-files-using-scp.mdx).
+For more information, see:
+
+- [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx)
+- [Transfer Certificate Files Using SCP](../security/certificate-management/transfer-certificate-files-using-scp.mdx)
 
 ## Step 1: Open Certificate Settings
 
-1. Confirm that the intended interface is selected.
-2. Open the **Certificates** tab.
+1. Navigate to **Settings > Endpoint**.
+2. Select the required interface.
+3. Open the **Certificates** tab, where available.
 
-## Step 2: Configure the Client Certificate
+<span id="step-2-configure-the-client-certificate" />
+<span id="tcp-server-and-websocket" />
 
-If the server requires client certificate authentication, use Option A or Option B. Otherwise, continue to Step 3.
+## Step 2: Configure the Certificate and Private Key
+
+Select the certificate based on the reader's role and endpoint authentication requirements.
+
+| Reader Role | Certificate | Private Key |
+| --- | --- | --- |
+| **Client** | Client certificate, if required | Matching client private key, if required |
+| **Server** | Server certificate | Matching server private key |
+
+If a client certificate is not required for an outgoing connection, continue to Step 3.
 
 ### Option A: Use Installed Certificates
 
 1. Select **Use Installed Certs**.
-2. In the **Certificate** list, select the required installed certificate.
+2. From the **Certificate** list, select the required installed certificate.
 
 ![A PFX package is installed and the installed certificate is selected for the endpoint](./images/mqtt-certificate-installed-flow.png)
 
@@ -56,8 +62,13 @@ If the server requires client certificate authentication, use Option A or Option
 ### Option B: Use Certificate File Paths
 
 1. Clear **Use Installed Certs**.
-2. In **Certificate Path**, enter the absolute path to the client certificate, such as `/apps/certs/client.pem`.
-3. In **Private Key Path**, enter the absolute path to its private key, such as `/apps/certs/client.key`.
+2. In **Certificate Path**, enter the absolute path to the certificate file.
+3. In **Private Key Path**, enter the absolute path to the corresponding private key file.
+
+| Field | Example - Client | Example - Server |
+| --- | --- | --- |
+| **Certificate Path** | `/apps/certs/client.pem` | `/apps/certs/server.pem` |
+| **Private Key Path** | `/apps/certs/client.key` | `/apps/certs/server.key` |
 
 ![Individual certificate files are transferred to the reader and their paths are entered for the endpoint](./images/mqtt-certificate-file-flow.png)
 
@@ -65,44 +76,50 @@ If the server requires client certificate authentication, use Option A or Option
 
 ![Illustration of MQTT certificate settings using example file paths](./images/mqtt-certificate-paths-example.png)
 
-<p className="figure-caption"><strong>Figure 4:</strong> Illustration of certificate file settings for an MQTT endpoint.</p>
+<p className="figure-caption"><strong>Figure 4:</strong> Illustration of certificate file path settings, shown for an MQTT endpoint.</p>
 
-Enter paths to files on the reader. The paths shown are examples.
+Enter the actual file paths on the reader. The paths shown are examples.
+
+:::note
+For Secure WebSocket (WSS), use the reader's installed server certificate and configure the HTTP server to use HTTPS. See the [WebSocket endpoint guide](./connect-to-websocket.mdx#protocol-selection) for the applicable settings.
+:::
 
 ## Step 3: Configure the Trusted CA Certificate
 
-Choose the trust source used to validate the remote server.
+Configure the trusted CA certificate when peer certificate validation is required.
 
-| Trust source | Configuration |
+| Option | Configuration |
 | --- | --- |
-| **Reader certificate store** | Select **Use CA Certs from Store** when the required CA certificate is installed in the trusted store. |
-| **CA certificate file** | Clear **Use CA Certs from Store** and enter the absolute path in **CA Certificate Path**, such as `/apps/certs/ca.pem`. |
+| **Use installed CA certificates** | Select **Use CA Certs from Store**. |
+| **Use a CA certificate file** | Clear **Use CA Certs from Store** and enter the absolute file path in **CA Certificate Path**. For example, `/apps/certs/ca.pem`. |
 
-Check **Cert Algorithm** and **Cert Format** against the certificate configuration.
+Configure **Cert Algorithm** and **Cert Format**, where available, according to the certificate configuration.
 
-## Step 4: Enable Server Verification
+For incoming connections that do not require client certificate authentication, CA configuration for client verification is not required on the reader.
 
-1. Select **Verify Server Certificate** to validate the server certificate against the configured trust source.
-2. Select **Verify Host Name** to check that the destination address matches the server certificate.
+<span id="step-4-enable-server-verification" />
 
-Keep both options selected for secure production connections.
+## Step 4: Configure Certificate Verification
 
-## TCP Server and WebSocket
+For outgoing connections, configure the following options:
 
-For a secure TCP Server or WebSocket endpoint, the reader presents a **server certificate** to the connecting client.
+| Setting | Configuration |
+| --- | --- |
+| **Verify Server Certificate** | Enable to validate the remote server certificate. |
+| **Verify Host Name** | Enable to verify that the destination matches the server certificate identity. |
 
-1. Install or transfer the reader's server certificate and corresponding private key.
-2. For **TCP Server**, select the interface in **Settings > Endpoint** and open **Certificates**. Select the installed server certificate using **Use Installed Certs**, or clear this option and enter the server certificate and private key paths. For example, use `/apps/certs/server.pem` and `/apps/certs/server.key` if the files are available at those locations.
-3. For **WebSocket**, use the reader's installed **server** certificate and configure the HTTP server for **HTTPS** when using WSS. For installation, see [Install Certificates Using PFX](../security/certificate-management/install-certificates-using-pfx.mdx). Zebra describes this certificate role in its [WebSocket configuration guide](https://zebradevs.github.io/rfid-ziotc-docs/other_cloud_support/Web%20Sockets/web.html).
-4. Configure the connecting client to trust the CA that issued the reader's server certificate and verify the reader's identity.
-5. If client certificate authentication is required, configure the client certificate and private key in the client application. Configure the reader's trust and peer verification settings as supported by the endpoint. For WebSocket, use **Verify Server Certificate** on the **Connections** tab to enable verification of incoming client certificates.
+Keep both options enabled for secure production connections, where supported.
 
-![TCP Server certificate settings showing certificate and private key paths](./images/tcp-certificates-clear.png)
+For incoming connections, configure the external client to validate the reader's server certificate and verify the reader's identity.
 
-<p className="figure-caption"><strong>Figure 5:</strong> Certificate settings for a TCP Server endpoint.</p>
+If client certificate authentication is required, configure the supported peer verification settings on the reader.
 
-The TCP Server option labeled **Verify Server Certificate** verifies the connecting peer's certificate. Available fields can differ between TCP Server and WebSocket endpoints.
+The available verification settings may vary depending on the endpoint type.
 
 ## Continue Endpoint Configuration
 
-Return to the endpoint guide, complete the remaining settings, then select **Preview** and **Publish** for that interface. Configure each additional interface separately.
+Return to the corresponding endpoint guide and complete the remaining settings.
+
+Select **Preview** and **Publish** to apply the configuration.
+
+Configure each additional interface separately.
