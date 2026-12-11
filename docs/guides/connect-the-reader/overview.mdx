@@ -3,36 +3,48 @@ id: overview
 title: "Overview"
 sidebar_label: "Overview"
 sidebar_position: 1
-description: "Understand reader endpoints and how batching and retention affect event delivery."
-sidebar_custom_props: { emoji: "🧩", card: "Understand reader endpoints and event delivery settings." }
+description: "Choose a connection method and configure additional settings for reader integration."
+sidebar_custom_props: { emoji: "🧩", card: "Choose a connection method and configure additional settings for reader integration." }
 doc_type: explanation
 page_meta:
   - "Audience: Administrators and integrators"
   - "Read time: 2 min"
 ---
 
-Zebra IoT Connector uses endpoints to connect reader interfaces to brokers, cloud services, and applications. Configure each interface separately with the connection settings and destination it requires.
+To integrate the Zebra RFID reader with an external application, messaging broker, or cloud platform, establish a connection using an endpoint supported by Zebra IoT Connector.
 
-Follow the guide for your endpoint type to configure the connection and verify message delivery. Use the shared procedures below for certificate and event delivery settings.
+The connection requirements depend on the information you want to exchange, the communication protocol supported by the external system, and the application's security and event delivery requirements.
 
-## Secure Connections
+## Choose a Connection Method
 
-For a secure connection, configure the certificates and verification settings required by the destination. When mutual TLS is required, also configure the reader's client certificate and private key.
+Select a connection method based on the system with which you want to integrate the reader.
 
-Follow [Configure Certificates](./configure-certificates.mdx), then return to the endpoint guide.
+| Integration Requirement | Connection Guide |
+| --- | --- |
+| Exchange messages through an MQTT broker. | [Connect Using MQTT](./connect-to-an-mqtt-broker.mdx) |
+| Integrate with AWS IoT services. | [Connect to AWS IoT Core](./connect-to-aws-iot-core.mdx) |
+| Integrate with Microsoft Azure IoT services. | [Connect to Azure IoT Hub](./connect-to-azure-iot-hub.mdx) |
+| Deliver events to an HTTP or HTTPS application endpoint. | [Connect Using HTTP POST](./connect-to-http-post.mdx) |
+| Allow an external application to establish a TCP connection to the reader. | [Configure TCP Server](./connect-to-tcp-server.mdx) |
+| Allow an external application to establish a persistent WebSocket connection to the reader. | [Connect Using WebSocket](./connect-to-websocket.mdx) |
 
-## Batching and Retention
-
-- **Batching** groups observations or events into messages and controls their reporting interval and payload size.
-- **Retention** controls the event reporting rate and limits for holding events awaiting delivery.
+<span id="secure-connections" />
+<span id="batching-and-retention" />
 
 <span id="configure-batching" />
 <span id="configure-retention" />
-<span id="publish-and-verify" />
 <span id="api-option-configure-batching-and-retention" />
 
-Available settings depend on the selected interface and endpoint. Follow [Configure Batching and Retention](./configure-batching-and-retention.mdx), then return to the endpoint guide.
+## Configure Additional Settings
 
-## Publish and Verify the Endpoint
+Depending on your connection requirements, you may also need to configure the following settings:
 
-After completing the settings for one interface, select **Preview**, review the configuration, and select **Publish**. Use the verification procedure in the endpoint guide to confirm that commands, responses, observations, or events reach the intended application.
+- **Certificates:** To authenticate communicating systems and establish secure connections, see [**Configure Certificates**](./configure-certificates.mdx).
+- **Batching and Retention:** To control how events are grouped, retained during connection interruptions, and delivered to the receiving system, see [**Configure Batching and Retention**](./configure-batching-and-retention.mdx).
+
+<span id="publish-and-verify" />
+<span id="publish-and-verify-the-endpoint" />
+
+## Manage Connections
+
+To modify, view, or remove an existing connection, see [**Edit, Delete, or View a Connection**](./edit-delete-or-view-a-connection.mdx).
