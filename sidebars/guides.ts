@@ -134,6 +134,18 @@ const sidebars = {
     },
     {
       type: 'category',
+      label: 'Batching and Retention',
+      className: 'sidebar-section-header sidebar-icon sidebar-icon--layers',
+      collapsible: true,
+      collapsed: true,
+      customProps: { emoji: '📦', card: 'Understand batching, retention, and throttling for event delivery.' },
+      link: { type: 'doc', id: 'guides/batching-and-retention/index' },
+      items: [
+        'guides/batching-and-retention/understanding-batching-and-retention',
+      ],
+    },
+    {
+      type: 'category',
       label: 'RFID Operations and Reader Behavior',
       className: 'sidebar-section-header sidebar-icon sidebar-icon--broadcast',
       collapsible: true,
