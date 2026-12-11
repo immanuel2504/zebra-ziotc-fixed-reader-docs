@@ -10,126 +10,134 @@ page_meta:
   - "Audience: Administrators and integrators"
 ---
 
-Digital certificates bind a public key to an identity. With Transport Layer Security (TLS), certificates help authenticate communicating systems and establish encrypted communication.
+When the Zebra RFID reader communicates with external systems, such as MQTT brokers, cloud services, and client applications, it is important to establish trust and protect the data transmitted over the network.
+
+Digital certificates are used with Transport Layer Security (TLS) to authenticate communicating systems and establish encrypted connections. The certificates required depend on the reader's role, endpoint type, and authentication method.
 
 <span id="certificates-and-private-keys" />
 
-## Types of certificates and private keys
+## Types of Certificates and Private Keys
 
-| Component | Description |
-| --- | --- |
-| CA certificate | Establishes trust in certificates issued by a Certificate Authority (CA). |
-| Server certificate | Identifies the server to a connecting client. |
-| Client certificate | Identifies the client to the server during certificate-based client authentication. |
-| Private key | Enables a system to prove ownership of its certificate. It must remain confidential and is never sent to the peer. |
+During secure communication, a system may need to prove its identity, verify the identity of another system, or perform both functions.
 
-**Scope:** This chapter explains certificate fundamentals and preparation. Endpoint configuration is covered separately in [Connect the Reader > Configure Certificates](../../connect-the-reader/configure-certificates.mdx).
+A digital certificate binds a public key to an identity. The corresponding private key enables the certificate holder to prove its identity.
+
+| Component              | Description                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| **CA Certificate**     | Establishes trust in certificates issued by a Certificate Authority (CA).                 |
+| **Server Certificate** | Identifies the server to a connecting client.                                             |
+| **Client Certificate** | Identifies the client to a server during certificate-based client authentication.         |
+| **Private Key**        | Enables a system to prove possession of the private key corresponding to its certificate. |
+
+Private keys must remain confidential and are never transmitted to the peer during TLS communication.
 
 <span id="reader-roles" />
+<span id="certificate-requirements-by-endpoint" />
 
-## Reader roles and connections
+## Reader Roles and Connections
 
-The reader can act as a TLS client or TLS server depending on the configured endpoint. Its role determines which certificate it presents and which certificate it validates.
+The certificates required on the reader depend on how the connection is established. The reader can initiate a connection to a remote system or accept an incoming connection from an external application.
 
-### Reader as a client
+### Reader as a Client
 
-The reader initiates a connection to a remote server and validates the server certificate using a trusted CA. If the server requires mutual TLS (mTLS), the reader also presents its client certificate and proves possession of its private key.
+When the reader initiates a connection to a remote server, it acts as a client. The remote server presents its server certificate, which the reader validates using a trusted CA certificate.
 
-**Applicable endpoints:** MQTT, AWS IoT Core, Azure IoT Hub and HTTP POST.
+If the remote server requires client certificate authentication, the reader also presents its client certificate and proves possession of its corresponding private key.
 
-### Reader as a server
+The reader acts as a client for the following endpoints.
 
-The reader accepts incoming connections from external client applications. The reader presents its server certificate, which the connecting client validates using a trusted CA. If mutual TLS is supported and enabled, the reader also validates the client certificate.
+| Endpoint      | Secure Transport | Certificate Requirements on the Reader                                                      |
+| ------------- | ---------------- | ------------------------------------------------------------------------------------------- |
+| MQTT          | TLS / WSS        | Trusted CA certificate. Client certificate and private key if required.                     |
+| AWS IoT Core  | TLS              | Trusted CA certificate, client certificate, and private key for X.509 authentication.       |
+| Azure IoT Hub | TLS              | Trusted CA certificate. Client certificate and private key when using X.509 authentication. |
+| HTTP POST     | HTTPS            | Trusted CA certificate. Client certificate and private key if required.                     |
+
+The required CA certificate may already be available in the reader's trusted certificate store.
+
+### Reader as a Server
+
+When the reader accepts incoming connections from external applications, it acts as a server. The reader presents its server certificate, which the connecting application validates using a trusted CA certificate.
+
+If client certificate authentication is supported and enabled, the reader also validates the certificate presented by the connecting application.
 
 ![TLS connection flows when the reader acts as a client or a server, showing the connection initiator and certificate exchange](./images/certificate-reader-roles.svg)
 
 <p className="figure-caption"><strong>Figure 1:</strong> Reader roles and certificate exchange. Client certificates are required only for mutual TLS.</p>
 
-**Applicable endpoints:** TCP Server and WebSocket.
+The reader acts as a server for the following endpoints.
 
-The client/server role describes who initiates the connection, not the direction in which RFID tag data flows. Either role can send data after the connection is established.
+| Endpoint   | Secure Transport | Certificate Requirements on the Reader        |
+| ---------- | ---------------- | --------------------------------------------- |
+| TCP Server | TLS              | Server certificate and private key.           |
+| WebSocket  | WSS              | Installed server certificate and private key. |
+
+For incoming connections using mutual TLS, the reader additionally requires a trusted CA certificate to validate incoming client certificates, where supported.
+
+**Note:** The client or server role determines which system initiates the connection, not the direction in which RFID tag data flows.
 
 <span id="tls-authentication-methods" />
 
-## Certificate authentication methods
+## Certificate Authentication Methods
+
+Depending on the security requirements, the communicating systems may need to verify only the server's identity or both the client and server identities using certificates.
+
+These authentication methods are referred to as one-way TLS and mutual TLS.
 
 <span id="one-way-tls" />
 
-### One-way TLS authentication
+### One-Way TLS Authentication
 
-The client verifies the identity of the server. The server does not require a client certificate. Other client authentication methods, such as credentials or tokens, may still apply.
+In one-way TLS authentication, the client verifies the identity of the server using a trusted CA certificate. The server does not require a client certificate.
+
+The server may authenticate the client using other methods, such as a username and password or an authentication token.
 
 <span id="mutual-tls" />
 
-### Mutual TLS authentication (mTLS)
+### Mutual TLS Authentication (mTLS)
 
-Both systems authenticate each other using their respective certificates and private keys. Each system trusts the CA that issued the other system’s certificate.
+In mutual TLS authentication, both the client and server verify each other's identities using their respective certificates and private keys.
 
-| Requirement | One-way TLS | Mutual TLS |
-| --- | --- | --- |
-| Server certificate and private key | Required | Required |
-| Client certificate and private key | Not required | Required |
-| Client trusts server CA | Required | Required |
-| Server trusts client CA | Not required | Required |
-| Encrypted communication | Yes | Yes |
+Each system uses a configured trust source to validate the certificate presented by the other system.
 
-<span id="certificate-requirements-by-endpoint" />
+The following table compares the certificate requirements for one-way TLS and mutual TLS authentication.
 
-## Endpoint requirements and file formats
+| Requirement                        | One-Way TLS  | Mutual TLS |
+| ---------------------------------- | ------------ | ---------- |
+| Server certificate and private key | Required     | Required   |
+| Client certificate and private key | Not required | Required   |
+| Client trusts server CA            | Required     | Required   |
+| Server trusts client CA            | Not required | Required   |
+| Encrypted communication            | Yes          | Yes        |
 
-Use the following table to identify the certificates required on the reader for each secure endpoint connection. A trusted CA may already be available in the reader’s trust store.
+## Certificate File Formats
 
-| Endpoint | Reader role | Secure transport | Requirements on reader |
-| --- | --- | --- | --- |
-| MQTT | Client | TLS / WSS | Trusted CA; client certificate and private key if required. |
-| AWS IoT Core | Client | TLS | Trusted CA, client certificate and private key for X.509 authentication. |
-| Azure IoT Hub | Client | TLS | Trusted CA; client certificate and private key for X.509 authentication. |
-| HTTP POST | Client | HTTPS | Trusted CA; client certificate and private key if required. |
-| TCP Server | Server | TLS | Server certificate and private key. |
-| WebSocket | Server | WSS | Installed server certificate and private key. |
+Certificates and private keys can be provided as a single package or as individual files. Understanding these file formats helps identify the certificate components required for secure communication.
 
-For incoming mTLS connections, the reader additionally requires the trusted CA used to validate incoming client certificates, where supported.
+**Certificate Package**
 
-### Certificate file formats
+Multiple certificate components packaged into a single file.
 
-Certificates and private keys can be distributed as a single package or individual files.
+**Individual Files**
 
-| Extension | Description |
-| --- | --- |
-| .pfx / .p12 | PKCS#12 package that can contain a certificate, private key and certificate chain. |
-| .pem | Text-based encoding that can contain certificates or private keys. |
-| .crt / .cer | Common certificate file extensions; may use PEM or DER encoding. |
-| .key | Common extension for a private key file. |
-| .der | Binary encoding commonly used for certificates and keys. |
-
-A file extension does not always identify its encoding. These are common formats and extensions, not a confirmed list of reader-supported formats. Verify the encoding and endpoint support before installation.
-
-## Storage, trust and security
-
-### Certificate storage methods
-
-Depending on the endpoint, certificates can be selected from the installed certificate store or referenced using absolute file paths on the reader.
+Certificate components provided as separate files.
 
 ![Two certificate preparation workflows, installing a PFX package in the certificate store or transferring individual files using SCP before endpoint configuration](./images/certificate-storage-workflows.svg)
 
-<p className="figure-caption"><strong>Figure 2:</strong> Installed certificate and individual file workflows.</p>
+<p className="figure-caption"><strong>Figure 2:</strong> Examples of a certificate package and individual certificate files.</p>
 
-### Certificate verification
+| File Extension  | Description                                                                         |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `.pfx` / `.p12` | PKCS#12 package that can contain a certificate, private key, and certificate chain. |
+| `.pem`          | Text-based encoding that can contain certificates or private keys.                  |
+| `.crt` / `.cer` | Common extensions for certificate files that may use PEM or DER encoding.           |
+| `.key`          | Common extension for private key files.                                             |
+| `.der`          | Binary encoding commonly used for certificates and keys.                            |
 
-| Verification | Purpose |
-| --- | --- |
-| Certificate trust | Validates the certificate chain against a trusted CA. |
-| Certificate validity | Checks whether the certificate is within its validity period. |
-| Host name verification | Checks whether the destination hostname or IP address matches the identity in the server certificate. |
-| Client certificate verification | Validates a connecting client’s certificate when required. |
+A file extension does not always identify its encoding format. Verify the actual file format and the formats supported by the endpoint before installing or configuring certificates.
 
-### Certificate security guidelines
+## Related Topics
 
-- Keep private keys confidential and restrict access to them.
-- Use certificates issued by a trusted CA.
-- Enable certificate and hostname verification for production client connections.
-- Ensure that the reader’s date and time are correct.
-- Replace certificates before they expire.
-- Remove certificates no longer required only after confirming they are not used by other services.
-
-**Related topics:** [Install Certificates Using PFX](./install-certificates-using-pfx.mdx), [Transfer Certificate Files Using SCP](./transfer-certificate-files-using-scp.mdx), and [Configure Certificates](../../connect-the-reader/configure-certificates.mdx).
+- [Install Certificates Using PFX](./install-certificates-using-pfx.mdx)
+- [Transfer Certificate Files Using SCP](./transfer-certificate-files-using-scp.mdx)
+- [Configure Certificates](../../connect-the-reader/configure-certificates.mdx)
